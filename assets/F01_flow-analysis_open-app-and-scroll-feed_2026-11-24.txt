@@ -1,0 +1,68 @@
+F01 — OPEN THE APP AND SCROLL THROUGH THE FEED
+
+PURPOSE
+Observe what a returning user sees when opening Anketa with an active session and scrolling through the feed.
+
+FLOW SCOPE
+Start: Open Anketa with the user already logged in.
+Actions: View the home feed and scroll down through the displayed polls.
+End: Stop after the fourth captured feed position.
+Not included: Voting, creating a poll, commenting, or using other navigation options.
+
+TEST ENVIRONMENT
+Platform: Android
+Device: Redmi Note 14 Pro
+Android version: 16
+System version: 3.0.305.0.WOFMIXM.C10
+Build: BP2A.250605.031.A3
+Anketa app version: 1.1.5
+
+
+SCREEN-BY-SCREEN OBSERVATIONS
+
+S01 — Home feed
+- The home feed is visible after opening the app.
+- The screen shows “Abierto” and “Estadísticas” tabs.
+- A poll card includes public-poll information, more options button, the remaining time, a question, a topic category (optional), a description, sources (optional), two-slide image carousel (optional), a button to translate. ##sometimes there are overused
+# the card 
+- The bottom navigation shows Home, Search, Messages, and Notifications.
+- A floating “+” button is visible.
+
+S02 — Feed scroll 01
+- The card shows the category “Sociedad y cultura”, remaining time and type of public state (Público Sondeo). 
+#the card
+- A poll displays “Yes,” “No,” and “Otro” as answer options. #options from a specific type of poll
+- Like, comment, repost, and share icons are visible.
+- The next poll begins below it.
+
+
+OBSERVED
+- The feed is browsed vertically.
+- The feed contains different poll formats: text choices, image choices, and an open-text response.
+- Poll cards show some combination of author, public status, category, remaining time, and social actions.
+- The interface is mostly in Spanish, while some poll content is in English and has a translation control.
+
+INTERPRETATION — NOT CONFIRMED
+- The feed appears designed to help users discover and engage with polls.
+- The variety of poll formats may support different kinds of questions.
+- The translation control may help users understand polls written in another language.
+- These are interpretations from a walkthrough, not confirmed product goals or user research findings.
+
+QUESTIONS TO VALIDATE
+- What determines the order of polls in the feed? ##I assume the profiles you vistit is 1 filter(cause my tests)
+- What do “Abierto” and “Estadísticas” represent?
+- Does “Anónimo” refer to the poll creator, the respondent, or both? #I think to all of them but need to verify
+- How does the translation control work, and when is it shown? #when you click the button, a translation appears inside the card
+- What happens when a poll or its image fails to load?
+- Which feed events are tracked, and who reviews those metrics?
+
+POSSIBLE METRICS TO ASK ABOUT
+- Time from app launch to a usable feed.
+- Successful feed loads and feed-loading errors.
+- Poll impressions and scroll depth.
+- Translation requests.
+
+LIMITATIONS
+- This is a walkthrough based on screenshots from one device.
+- No performance, accessibility, network, or error-state testing was done.
+

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anketa · Technical Product Management</title>
+<style>
+:root{color-scheme:light;--ink:#162721;--muted:#486157;--line:#bdcec4;--paper:#f3f6ef;--green:#184d3c;--lime:#deefb7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(18px,5vw,64px)}header{border-bottom:1px solid var(--line);padding-bottom:20px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,72px);line-height:1.03;letter-spacing:-.065em;margin:8px 0 12px}
+h2{font-size:25px;letter-spacing:-.045em;margin-bottom:14px}h3{font-size:16px}
+small,.muted{color:var(--muted)}small{font-weight:650}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px}a{color:var(--green);text-underline-offset:4px}
+.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:24px;margin-top:28px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,25px)}
+aside{display:grid;gap:16px}.step{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.step strong{display:block}.step span,.branch span{display:block;color:var(--muted);font-size:14px}
+.arrow{text-align:center;line-height:23px;color:var(--green);font-weight:750}
+.decision{background:var(--green);color:white;text-align:center;border-color:var(--green)}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.branch{background:var(--lime);padding:9px 12px;border-radius:9px;font-size:14px}
+.branch:last-child{background:#edf4ee}.feedback{margin-top:10px;font-size:14px;color:var(--green);font-weight:650}
+dl{display:grid;gap:11px;margin:0}dt{font-weight:750}dd{margin:1px 0 0;color:var(--muted);font-size:14px}
+details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;font-weight:700}details p{font-size:14px;color:var(--muted);padding-top:5px}
+footer{font-size:13px;margin-top:20px}footer a{margin-right:14px}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:16px}}
+@media print{body{background:#fff}main{padding:0}nav{display:none}.panel{break-inside:avoid}}
+
+.extended{display:grid;gap:22px;margin-top:24px}.cards,.journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.cards article,.journey div{padding:13px;border:1px solid var(--line);border-radius:10px;background:#f7faf6}.cards p,.extended p{margin-top:5px}.extended .cue{padding:10px;background:var(--lime);border-radius:8px;margin:14px 0}.journey{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}.journey small{display:block}@media(max-width:650px){.cards{grid-template-columns:1fr}.journey{grid-template-columns:1fr 1fr}}@media print{.extended .panel{break-inside:auto}.cards article{break-inside:avoid}}
+
+.viewbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.viewbar button{font:inherit;font-weight:700;padding:9px 15px;border:1px solid var(--green);border-radius:8px;color:var(--green);background:white;cursor:pointer}.viewbar button[aria-pressed=true]{background:var(--green);color:white}
+[hidden]{display:none!important}.view{margin-top:24px}.view>.panel{margin-bottom:18px}.cards article p+p{margin-top:7px}.drill{padding:9px 0 4px}.drill h3{margin-top:7px}.drill p{font-size:16px}.drill blockquote{margin:10px 0;padding:12px 16px;background:#edf4ee;border-left:4px solid var(--green)}
+.shareflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.shareflow .step{background:#edf4ee}.sharehead h2{font-size:clamp(30px,5vw,48px);margin-bottom:5px}.sharehead p+p{margin-top:9px}@media(max-width:700px){.shareflow{grid-template-columns:1fr 1fr}}@media print{.viewbar{display:none}}
+
+header{position:relative;padding-top:3.4rem}.language-picker{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:650}.language-picker select{font:inherit;color:var(--green);background:white;border:1px solid var(--line);border-radius:8px;padding:6px 9px}.language-picker select:focus-visible{outline:2px solid var(--green);outline-offset:2px}@media print{.language-picker{display:none}}
+.study-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding-left:25px}.study-steps li{padding-left:3px}.study-steps li::marker{color:var(--green);font-weight:750}.study-steps p{margin-top:4px}.route-links{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:5px;font-size:14px}.route-return{display:inline-block;font-size:14px;margin:0 0 15px}@media(max-width:650px){.study-steps{grid-template-columns:1fr}}
+
+/* Anketa-inspired visual refresh: cosmic dark, blue horizon, warm peach accents */
+:root{color-scheme:dark;--ink:#fff8f2;--muted:#d2c2b7;--line:rgba(255,244,233,.18);--paper:#090a0e;--green:#f1b792;--lime:#163247;--accent:#f1b792;--blue:#58b8ef;--glass:rgba(30,27,26,.78)}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(171,122,72,.23),transparent 42%),radial-gradient(ellipse at 80% 18%,rgba(25,88,127,.12),transparent 36%),#090a0e;color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1320px;padding:22px clamp(14px,3vw,42px) 70px}
+header{position:relative;isolation:isolate;overflow:hidden;min-height:330px;margin:0 0 20px;padding:72px 24px 40px;border:1px solid rgba(255,244,233,.24);border-radius:30px;background:radial-gradient(circle at 56% 47%,rgba(255,223,159,.34),transparent 9%),radial-gradient(ellipse at 54% 65%,rgba(49,147,218,.34),transparent 31%),linear-gradient(180deg,rgba(42,36,32,.92),rgba(12,13,18,.96) 62%,rgba(8,17,25,.98));text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.36)}
+header:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.48;background-image:radial-gradient(1px 1px at 9% 14%,#fff 98%,transparent),radial-gradient(1px 1px at 22% 31%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 87% 17%,#fff 98%,transparent),radial-gradient(1px 1px at 72% 39%,#fff 98%,transparent),radial-gradient(1px 1px at 43% 20%,#fff 98%,transparent),radial-gradient(1px 1px at 93% 54%,#fff 98%,transparent);pointer-events:none}
+header:after{content:"";position:absolute;z-index:-1;left:-10%;right:-10%;height:36%;bottom:-20%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(104,192,255,.62),rgba(36,106,170,.28) 36%,rgba(12,37,58,.07) 68%,transparent 72%);filter:blur(12px);pointer-events:none}
+header>*{position:relative;z-index:1}
+header>small{display:inline-flex;margin:0 auto 8px;padding:7px 15px;border-radius:999px;background:var(--accent);color:#1a1512;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{max-width:1000px;margin:12px auto 14px;font-size:clamp(42px,8vw,84px);line-height:.98;letter-spacing:-.065em;text-wrap:balance;text-shadow:0 4px 32px rgba(0,0,0,.42)}
+header>p{color:#eadfd7}
+h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.045em}
+h3{color:#fff7f0}
+small,.muted{color:var(--muted)}
+a{color:#ffd0ae;text-decoration-thickness:1px}
+a:hover{color:#fff}
+nav{position:sticky;top:10px;z-index:20;justify-content:center;gap:7px 9px;margin:0 auto 22px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(18,17,17,.83);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+nav a{padding:6px 10px;border-radius:999px;color:#f3dfd0;font-size:13px;text-decoration:none}
+nav a:hover{background:rgba(241,183,146,.15);color:#fff}
+.panel{background:linear-gradient(145deg,rgba(39,35,33,.88),rgba(18,20,25,.92));border-color:var(--line);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.18);backdrop-filter:blur(12px);animation:rise-in .55s both}
+@keyframes rise-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.cards article,.journey div{background:rgba(255,255,255,.045);border-color:var(--line);border-radius:14px}
+.cards article:hover,.journey div:hover{border-color:rgba(241,183,146,.58);transform:translateY(-2px);transition:transform .2s,border-color .2s}
+.step{background:rgba(255,255,255,.045);border-color:var(--line);border-radius:14px}
+.step span,.branch span,dd{color:var(--muted)}
+.arrow,.feedback{color:#ffc39f}
+.decision{background:linear-gradient(120deg,#eaa77e,#f4c29e);border-color:#f1b792;color:#211713}
+.branches .branch{background:rgba(55,125,168,.24);border:1px solid rgba(93,182,232,.22);border-radius:13px}
+.branches .branch:last-child{background:rgba(255,255,255,.055);border-color:var(--line)}
+.extended .cue{background:rgba(241,183,146,.13);border:1px solid rgba(241,183,146,.25);border-radius:12px;color:#fff2e8}
+.viewbar{justify-content:center}
+.viewbar button{border-color:rgba(241,183,146,.62);border-radius:999px;color:#ffe1cd;background:rgba(20,18,17,.74);padding:10px 17px;transition:background .2s,transform .2s}
+.viewbar button:hover{transform:translateY(-1px)}
+.viewbar button[aria-pressed=true]{background:var(--accent);color:#201713}
+.viewbar button:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #83d3ff;outline-offset:3px}
+.language-picker{color:#f4e3d7}
+.language-picker select{color:var(--ink);background:#211e1c;border-color:var(--line);border-radius:999px}
+details{border-color:var(--line)}
+summary{color:#fff5ee}
+details p{color:var(--muted)}
+.drill blockquote,.shareflow .step{background:rgba(85,161,205,.13);border-color:var(--blue);color:#f5faff}
+.study-steps li::marker{color:var(--accent)}
+.route-return{color:#ffc39f}
+footer{color:var(--muted)}
+@media(max-width:740px){main{padding:12px 12px 44px}header{min-height:290px;padding:76px 18px 36px;border-radius:22px}nav{position:static;border-radius:18px;justify-content:flex-start}.layout{gap:14px}}
+@media(max-width:520px){.viewbar button{font-size:14px;padding:9px 13px}.branches{grid-template-columns:1fr}.journey{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media print{body{background:#fff!important;color:#111!important}header{min-height:0;background:#161616!important;print-color-adjust:exact}nav{position:static;background:#fff;box-shadow:none}.panel{background:#fff;color:#111;box-shadow:none;backdrop-filter:none}.cards article,.journey div,.step,details p,.muted,dd,small{color:#333!important;background:#fff!important}.viewbar button{display:none}}
+
+</style>
+<style>
+.screenshot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.screenshot-grid figure{margin:0;padding:9px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;overflow:hidden}.screenshot-grid a{display:block}.screenshot-grid img{display:block;width:100%;height:auto;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:9px;background:#161616}.screenshot-grid figcaption{font-size:13px;color:var(--muted);padding:9px 3px 2px}.model-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.model-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045)}.model-card ul{padding-left:19px;margin:9px 0}.model-card li{font-size:14px;margin:4px 0}.model-card code,.relationship code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#ffd0ae}.relationship{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:15px 0}.relationship span{padding:10px 14px;border:1px solid rgba(93,182,232,.3);background:rgba(55,125,168,.18);border-radius:999px;font-size:14px}.decision-layout{grid-template-columns:1.12fr 1fr}.decision-layout aside{display:block}.decision-layout aside .panel{height:100%}.decision-layout dl{gap:14px}.decision-layout dd{line-height:1.5}.cards ol{padding-left:20px;margin:9px 0}.cards ol li{margin:7px 0}.cue{line-height:1.55}
+@media(max-width:900px){.screenshot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.screenshot-grid{grid-template-columns:1fr 1fr;gap:8px}.model-grid{grid-template-columns:1fr 1fr}.decision-layout{grid-template-columns:1fr}.relationship{justify-content:flex-start}.screenshot-grid figcaption{font-size:12px}}
+@media print{.screenshot-grid,.model-grid,.relationship{break-inside:avoid}.screenshot-grid img{max-height:420px;object-fit:contain}}
+</style>
+<style>
+.panel > .cue { margin-top: 14px; }
+.screenshot-grid figcaption p { margin: 4px 0 0; }
+</style>
+
+<style>
+.metric-disclosure { margin-top: 16px; }
+.metric-toggle {
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(241, 183, 146, .12);
+  cursor: pointer;
+}
+.metric-toggle::after { content: " +"; color: var(--accent); }
+.metric-toggle[aria-expanded="true"]::after { content: " −"; }
+.metric-details { padding-top: 12px; }
+.metric-block { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.metric-block + .metric-block { margin-top: 12px; }
+.metric-glance dl { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.metric-block .cue {
+  margin: 12px 0;
+  padding: 10px;
+  background: rgba(241, 183, 146, .13);
+  border: 1px solid rgba(241, 183, 146, .25);
+  border-radius: 12px;
+}
+.metric-block .journey strong { display: block; }
+.ticket-criteria { margin: 8px 0 0; padding-left: 20px; }
+.ticket-criteria li + li { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="language-picker"><label for="language"><span data-en="Language" data-es="Idioma">Language</span></label><select id="language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option></select></div>
+<small data-en="Product case study" data-es="Caso de producto">Product case study</small>
+<h1 data-en="Technical Product Management at Anketa" data-es="Gestión técnica de producto en Anketa">Technical Product Management at Anketa</h1>
+<p data-en="What a TPM needs to understand and validate, from business requests and product priorities to engineering delivery and release outcomes." data-es="Qué necesita entender y validar un TPM, desde las solicitudes de Negocio y las prioridades de Producto hasta la entrega de Ingeniería y los resultados del lanzamiento.">What a TPM needs to understand and validate, from business requests and product priorities to engineering delivery and release outcomes.</p>
+<div class="viewbar" aria-label="Guide views" data-aria-en="Guide views" data-aria-es="Vistas de la guía"><button type="button" data-view="case" aria-controls="case" aria-pressed="true" data-en="Full guide" data-es="Guía completa">Full guide</button><button type="button" data-view="summary" aria-controls="summary" aria-pressed="false" data-en="Executive summary" data-es="Resumen ejecutivo">Executive summary</button><button type="button" data-view="architecture" aria-pressed="false" aria-controls="architecture" data-en="Architecture" data-es="Arquitectura">Architecture</button></div>
+</header>
+<div id="case" class="view">
+<nav aria-label="Guide sections" data-aria-en="Guide sections" data-aria-es="Secciones de la guía"><a href="#overview" data-en="TPM role" data-es="Rol TPM">TPM role</a><a href="#workflow" data-en="Team workflow" data-es="Flujo entre equipos">Team workflow</a><a href="#flow" data-en="Feed case" data-es="Caso del feed">Feed case</a><a href="#opportunities" data-en="Open questions" data-es="Preguntas abiertas">Open questions</a><a href="#model" data-en="Data model" data-es="Modelo de datos">Data model</a><a href="#delivery" data-en="Engineering ticket" data-es="Ticket de Ingeniería">Engineering ticket</a><a href="#measurement" data-en="Metrics" data-es="Métricas">Metrics</a><a href="#validation" data-en="Team validation" data-es="Validación con el equipo">Team validation</a></nav>
+<section class="panel" id="overview">
+<h2 data-en="Scope of the TPM role" data-es="Alcance del rol TPM">Scope of the TPM role</h2>
+<p data-en="This guide explores what a Technical Product Manager would need to understand and validate to work on Anketa, from the first business request to the outcome after release." data-es="Esta guía explora qué necesita entender y validar un Technical Product Manager para trabajar en Anketa, desde la primera solicitud de Negocio hasta el resultado después del lanzamiento.">This guide explores what a Technical Product Manager would need to understand and validate to work on Anketa, from the first business request to the outcome after release.</p><div class="cards">
+<article><h3 data-en="Business and Product" data-es="Negocio y Producto">Business and Product</h3><p data-en="Understand who uses the product, which outcomes matter, who brings requests, and how priorities are set across product areas." data-es="Entender quién usa el producto, qué resultados importan, de dónde llegan las solicitudes y cómo se prioriza entre áreas.">Understand who uses the product, which outcomes matter, who brings requests, and how priorities are set across product areas.</p></article>
+<article><h3 data-en="Engineering and delivery" data-es="Ingeniería y entrega">Engineering and delivery</h3><p data-en="Translate the selected problem into work that can be estimated, built, and verified. Surface constraints early and revisit scope when new information changes the trade-off." data-es="Traducir el problema priorizado en trabajo que se pueda estimar, construir y verificar. Hacer visibles las restricciones temprano y revisar el alcance cuando cambien las condiciones.">Translate the selected problem into work that can be estimated, built, and verified. Surface constraints early and revisit scope when new information changes the trade-off.</p></article>
+<article><h3 data-en="Release and learning" data-es="Lanzamiento y aprendizaje">Release and learning</h3><p data-en="Clarify who approves release, how teams monitor the rollout, and who follows up on results, defects, and feedback." data-es="Aclarar quién aprueba el lanzamiento, cómo se monitorea el despliegue y quién da seguimiento a resultados, fallas y comentarios.">Clarify who approves release, how teams monitor the rollout, and who follows up on results, defects, and feedback.</p></article>
+<article><h3 data-en="Evidence used in this guide" data-es="Evidencia de esta guía">Evidence used in this guide</h3><p data-en="The Android feed is the flow mapped in detail. The operating model, suggested ownership, conceptual data model, and experiments are working hypotheses to validate with the team." data-es="El feed de Android es el recorrido mapeado en detalle. El flujo de trabajo, las responsabilidades sugeridas, el modelo conceptual y los experimentos son hipótesis por validar con el equipo.">The Android feed is the flow mapped in detail. The operating model, suggested ownership, conceptual data model, and experiments are working hypotheses to validate with the team.</p></article>
+</div>
+</section>
+<section class="panel" id="workflow">
+<h2 data-en="From Business and Product to Engineering" data-es="De Negocio y Producto a Ingeniería">From Business and Product to Engineering</h2>
+<p data-en="A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it." data-es="Flujo propuesto para discutir con el equipo. Confirmar responsabilidades y tiempos con una funcionalidad reciente antes de aplicarlo.">A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it.</p><div class="cards">
+<article><h3 data-en="1 · Receive the business request" data-es="1 · Recibir la solicitud de Negocio">1 · Receive the business request</h3><p data-en="Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one." data-es="Registrar el problema del usuario, la evidencia, el resultado esperado, la urgencia y cualquier fecha límite. Confirmar por dónde entran las solicitudes y quién se hace cargo.">Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one.</p></article>
+<article><h3 data-en="2 · Prioritize with Product" data-es="2 · Priorizar con Producto">2 · Prioritize with Product</h3><p data-en="Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment." data-es="Comparar la solicitud con otras iniciativas, compromisos y dependencias entre áreas. Confirmar quién ordena el backlog y quién puede cambiar un compromiso.">Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment.</p></article>
+<article><h3 data-en="3 · Get early input from Engineering" data-es="3 · Pedir un aporte temprano de Ingeniería">3 · Get early input from Engineering</h3><p data-en="Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate." data-es="Pedir una estimación preliminar o una investigación técnica cuando la viabilidad, la integración, el costo o el riesgo puedan cambiar la prioridad. Registrar los supuestos de la estimación.">Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate.</p></article>
+<article><h3 data-en="4 · Refine the work and forecast delivery" data-es="4 · Refinar el trabajo y estimar la entrega">4 · Refine the work and forecast delivery</h3><p data-en="Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery." data-es="Producto y el TPM proponen alcance y criterios de aceptación. Ingeniería estima e identifica dependencias. Si la estimación cambia la conveniencia de la propuesta, volver a Producto para recortar, aplazar o revisar fechas. Usar capacidad y dependencias para pronosticar la entrega.">Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery.</p></article>
+<article><h3 data-en="5 · Verify and release" data-es="5 · Verificar y lanzar">5 · Verify and release</h3><p data-en="Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch." data-es="Aclarar requisitos durante la implementación. Revisar pruebas de aceptación, fallas conocidas, telemetría y opciones de despliegue o reversión. Confirmar quién toma la decisión antes de lanzar.">Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch.</p></article>
+<article><h3 data-en="6 · Review outcomes and feed findings back" data-es="6 · Revisar resultados y devolver hallazgos al backlog">6 · Review outcomes and feed findings back</h3><p data-en="Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work." data-es="Comparar resultados de producto y estabilidad del lanzamiento con la línea base. Revisar registros y comentarios de usuarios con los equipos correspondientes. Decidir si continuar, ajustar, pausar o crear trabajo de seguimiento.">Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work.</p></article>
+</div>
+</section>
+<section class="panel" id="flow">
+<h2 data-en="Worked example · Android poll feed" data-es="Ejemplo aplicado · Feed de encuestas en Android">Worked example · Android poll feed</h2>
+<p data-en="The walkthrough started with an active session and ended at the fourth captured position. It used a Redmi Note 14 Pro, Android 16, and app version 1.1.5 on November 24, 2026. The evidence covers opening the app and scrolling." data-es="El recorrido empezó con una sesión activa y terminó en la cuarta posición capturada. Se usó un Redmi Note 14 Pro con Android 16 y la versión 1.1.5 de la app el 24 de noviembre de 2026. La evidencia cubre la apertura de la app y el desplazamiento.">The walkthrough started with an active session and ended at the fourth captured position. It used a Redmi Note 14 Pro, Android 16, and app version 1.1.5 on November 24, 2026. The evidence covers opening the app and scrolling.</p>
+<div class="screenshot-grid">
+<figure><a href="assets/F01_S01_home-feed_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S01_home-feed_android_2026-11-24.jpeg" alt="S01 · Feed entry" data-alt-en="S01 · Feed entry" data-alt-es="S01 · Inicio del feed" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S01 · Feed entry" data-es="S01 · Inicio del feed">S01 · Feed entry</strong><p data-en="The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible." data-es="Se ven las pestañas Abierto y Estadísticas, una primera encuesta con control de traducción, la navegación inferior y el botón de creación.">The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible.</p></figcaption></figure>
+<figure><a href="assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" alt="S02 · Text choices" data-alt-en="S02 · Text choices" data-alt-es="S02 · Opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S02 · Text choices" data-es="S02 · Opciones de texto">S02 · Text choices</strong><p data-en="The card shows text choices, a category, and social actions. Another poll starts below." data-es="La tarjeta muestra opciones de texto, una categoría y acciones sociales. Debajo empieza otra encuesta.">The card shows text choices, a category, and social actions. Another poll starts below.</p></figcaption></figure>
+<figure><a href="assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" alt="S03 · Image choices and open text" data-alt-en="S03 · Image choices and open text" data-alt-es="S03 · Opciones con imagen y texto abierto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S03 · Image choices and open text" data-es="S03 · Opciones con imagen y texto abierto">S03 · Image choices and open text</strong><p data-en="One poll uses images in its options. The next displays a field for a written response." data-es="Una encuesta muestra imágenes en las opciones. La siguiente tiene un campo para escribir una respuesta.">One poll uses images in its options. The next displays a field for a written response.</p></figcaption></figure>
+<figure><a href="assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" alt="S04 · Image above text choices" data-alt-en="S04 · Image above text choices" data-alt-es="S04 · Imagen encima de opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S04 · Image above text choices" data-es="S04 · Imagen encima de opciones de texto">S04 · Image above text choices</strong><p data-en="An image accompanies the question and the available answers appear as text choices." data-es="Una imagen acompaña la pregunta y las respuestas disponibles aparecen como opciones de texto.">An image accompanies the question and the available answers appear as text choices.</p></figcaption></figure>
+</div>
+<div class="cards">
+<article><h3 data-es="Elementos que aparecen" data-en="Elements on screen">Elements on screen</h3><p data-es="Autor o etiqueta de anonimato; estado público; tiempo restante; pregunta; categoría opcional; descripción, fuentes o imágenes opcionales; opciones de respuesta; traducción; reacciones, comentarios, republicación y compartir." data-en="Author or anonymity label; public status; remaining time; question; optional category, description, sources, or images; response options; translation; reactions, comments, repost, and share.">Author or anonymity label; public status; remaining time; question; optional category, description, sources, or images; response options; translation; reactions, comments, repost, and share.</p></article>
+<article><h3 data-es="Variantes visibles" data-en="Visible variants">Visible variants</h3><p data-es="En las capturas se ven respuestas de selección, selección con imágenes y texto abierto. En al menos una tarjeta el contenido está en inglés y la interfaz ofrece traducirlo." data-en="The screenshots show choice responses, image choices, and open text. At least one post is in English while the interface offers a translation control.">The screenshots show choice responses, image choices, and open text. At least one post is in English while the interface offers a translation control.</p></article>
+</div>
+<p class="cue" data-en="Evidence boundary: one session on one device. Ranking logic, translation behavior, voting, accessibility, performance, and error states require further observation or data." data-es="Alcance de la evidencia: una sesión en un dispositivo. La lógica del ranking, el comportamiento de la traducción, la votación, la accesibilidad, el rendimiento y los estados de error requieren más observación o datos.">Evidence boundary: one session on one device. Ranking logic, translation behavior, voting, accessibility, performance, and error states require further observation or data.</p>
+</section>
+<section class="panel" id="opportunities">
+<h2 data-en="Open questions from the feed walkthrough" data-es="Preguntas abiertas del recorrido del feed">Open questions from the feed walkthrough</h2>
+<p data-es="Las oportunidades siguientes se derivan de señales visibles. Se deben validar con datos de uso y conversación con usuarios antes de priorizar cambios." data-en="The following opportunities are based on visible signals. Validate them with usage data and user conversations before prioritizing changes.">The following opportunities are based on visible signals. Validate them with usage data and user conversations before prioritizing changes.</p>
+<div class="cards">
+<article><h3 data-es="Descubrimiento y relevancia" data-en="Discovery and relevance">Discovery and relevance</h3><p data-es="Hipótesis: el feed facilita descubrir encuestas. Validar qué determina el orden, cómo influyen las cuentas seguidas y si las personas encuentran publicaciones pertinentes." data-en="Hypothesis: the feed supports poll discovery. Validate what determines ranking, how followed accounts affect it, and whether people find relevant posts.">Hypothesis: the feed supports poll discovery. Validate what determines ranking, how followed accounts affect it, and whether people find relevant posts.</p></article>
+<article><h3 data-es="Anonimato y confianza" data-en="Anonymity and trust">Anonymity and trust</h3><p data-es="La etiqueta “Anónimo” está visible. Validar a quién protege —autor, participantes o ambos— y cómo se explica esa promesa antes de responder." data-en="An “Anonymous” label is visible. Validate whom it protects—the author, respondents, or both—and how that promise is explained before responding.">An “Anonymous” label is visible. Validate whom it protects—the author, respondents, or both—and how that promise is explained before responding.</p></article>
+<article><h3 data-es="Densidad de contenido" data-en="Content density">Content density</h3><p data-es="Las tarjetas combinan texto, imagen y controles. Medir si la composición permite identificar la pregunta y responder sin confusión ni desplazamiento innecesario." data-en="Cards combine text, images, and controls. Assess whether the layout makes it easy to understand the question and respond without confusion or unnecessary scrolling.">Cards combine text, images, and controls. Assess whether the layout makes it easy to understand the question and respond without confusion or unnecessary scrolling.</p></article>
+</div>
+</section>
+<section class="panel" id="model">
+<h2 data-en="Conceptual poll data model" data-es="Modelo conceptual de datos de una encuesta">Conceptual poll data model</h2>
+<p data-es="Borrador conceptual derivado de los campos visibles en S01. No representa el esquema real del producto. Los campos y relaciones requieren validación con comportamiento, API y reglas de negocio." data-en="A conceptual draft derived from fields visible in S01. It does not represent the product’s actual schema. Fields and relationships must be validated against behavior, APIs, and business rules.">A conceptual draft derived from fields visible in S01. It does not represent the product’s actual schema. Fields and relationships must be validated against behavior, APIs, and business rules.</p>
+<div class="model-grid">
+<article class="model-card"><h3 data-es="Poll · encuesta" data-en="Poll">Poll</h3><ul><li><code>id</code></li><li><code>owner_id</code></li><li><code>created_at</code></li><li><code>visibility</code></li><li><code>question</code></li><li><code>description?</code></li><li><code>category_id?</code></li><li><code>sources[]?</code></li><li><code>image_urls[]?</code></li><li><code>closes_at</code></li><li><code>response_type</code></li></ul></article>
+<article class="model-card"><h3 data-es="PollOption · opción" data-en="PollOption">PollOption</h3><ul><li><code>id</code></li><li><code>poll_id</code></li><li><code>label</code></li><li><code>image_url?</code></li><li><code>position</code></li></ul><p data-es="Permite opciones de texto e imagen y orden explícito." data-en="Supports text and image choices with an explicit order.">Supports text and image choices with an explicit order.</p></article>
+<article class="model-card"><h3 data-es="Vote · respuesta" data-en="Vote">Vote</h3><ul><li><code>id</code></li><li><code>poll_id</code></li><li><code>respondent_id?</code></li><li><code>created_at</code></li><li><code>status</code></li></ul><p data-es="La identidad del participante depende de las reglas de anonimato; no asumir que siempre se guarda un usuario." data-en="Respondent identity depends on anonymity rules; do not assume a user is always stored.">Respondent identity depends on anonymity rules; do not assume a user is always stored.</p></article>
+<article class="model-card"><h3 data-es="VoteSelection · selección" data-en="VoteSelection">VoteSelection</h3><ul><li><code>vote_id</code></li><li><code>option_id?</code></li><li><code>free_text?</code></li></ul></article>
+</div>
+<div class="relationship" aria-label="Data model relationships" data-aria-es="Relaciones del modelo de datos" data-aria-en="Data model relationships"><span><code>Poll</code> 1 → N <code>PollOption</code></span><span><code>Poll</code> 1 → N <code>Vote</code></span></div>
+<div class="cards">
+<article><h3 data-es="Interacciones sociales" data-en="Social interactions">Social interactions</h3><p data-es="Likes, comentarios, republicaciones y compartidos probablemente tienen identidad, permisos y reglas propias. Modelarlos como registros relacionados evita contadores sin trazabilidad." data-en="Likes, comments, reposts, and shares likely have their own identity, permissions, and rules. Modeling them as related records avoids untraceable counters.">Likes, comments, reposts, and shares likely have their own identity, permissions, and rules. Modeling them as related records avoids untraceable counters.</p></article>
+</div>
+</section>
+<section class="panel" id="delivery">
+<h2 data-en="Engineering ticket · Hide polls after three views without a vote" data-es="Ticket de Ingeniería · Ocultar encuestas tras tres vistas sin votar">Engineering ticket · Hide polls after three views without a vote</h2>
+<p data-en="As a poll participant, I want the Open feed to stop repeating a poll I have already seen three times without voting, so I can discover other polls." data-es="Como participante, quiero que el feed Abierto deje de mostrarme una encuesta que ya vi tres veces sin votar para poder descubrir otras.">As a poll participant, I want the Open feed to stop repeating a poll I have already seen three times without voting, so I can discover other polls.</p>
+<div class="cards">
+<article><h3 data-en="Scope and proposed view rule" data-es="Alcance y regla de visualización propuesta">Scope and proposed view rule</h3><p data-en="Start with signed-in users in the Android Open feed. For the pilot, count a view when at least half the card is visible for one continuous second in the foreground, once per poll per visit. Confirm the threshold, what starts a new visit, and how long to retain counts with the team." data-es="Empezar con usuarios con sesión iniciada en el feed Abierto de Android. Para el piloto, contar una vista cuando al menos la mitad de la tarjeta esté visible durante un segundo continuo en primer plano, una vez por encuesta y visita. Acordar el umbral, qué inicia una visita nueva y cuánto tiempo guardar los conteos.">Start with signed-in users in the Android Open feed. For the pilot, count a view when at least half the card is visible for one continuous second in the foreground, once per poll per visit. Confirm the threshold, what starts a new visit, and how long to retain counts with the team.</p><p data-en="Proposed implementation: reuse impression events if they support this definition. Evaluate the user–poll count and recorded vote in feed eligibility before filling each page. Confirm event deduplication, pagination, and behavior on older clients with Engineering." data-es="Implementación propuesta: reutilizar eventos de impresión si admiten esta definición. Evaluar el conteo por usuario y encuesta y el voto registrado antes de llenar cada página del feed. Confirmar deduplicación, paginación y compatibilidad con clientes anteriores con Ingeniería.">Proposed implementation: reuse impression events if they support this definition. Evaluate the user–poll count and recorded vote in feed eligibility before filling each page. Confirm event deduplication, pagination, and behavior on older clients with Engineering.</p></article>
+<article><h3 data-en="Acceptance criteria" data-es="Criterios de aceptación">Acceptance criteria</h3><ul class="ticket-criteria">
+<li data-en="With fewer than three valid views, an otherwise eligible poll can still appear. After the third valid view without a submitted vote, it is excluded from subsequent requests to the Open feed for that account." data-es="Con menos de tres vistas válidas, una encuesta que cumple las reglas del feed puede seguir apareciendo. Después de la tercera vista válida sin voto registrado, se excluye de las siguientes solicitudes al feed Abierto de esa cuenta.">With fewer than three valid views, an otherwise eligible poll can still appear. After the third valid view without a submitted vote, it is excluded from subsequent requests to the Open feed for that account.</li>
+<li data-en="The third view does not remove the card while the person is reading it. Refreshing the feed applies the rule once that impression is recorded." data-es="La tercera vista no quita la tarjeta mientras la persona la está leyendo. Actualizar el feed aplica la regla una vez registrada esa impresión.">The third view does not remove the card while the person is reading it. Refreshing the feed applies the rule once that impression is recorded.</li>
+<li data-en="Count at most one view per poll per feed visit. Repeated visibility within the same visit and retried events do not increase the count. A submitted vote keeps the poll in its normal voted state." data-es="Contar como máximo una vista por encuesta en cada visita al feed. Volver a ver la tarjeta durante la misma visita o reintentar el evento no aumenta el conteo. Un voto registrado mantiene el comportamiento habitual de una encuesta votada.">Count at most one view per poll per feed visit. Repeated visibility within the same visit and retried events do not increase the count. A submitted vote keeps the poll in its normal voted state.</li>
+<li data-en="Hiding is specific to the viewer’s account and the Open feed. Other viewers and existing entry points such as search, shared links and Statistics follow their usual rules." data-es="El ocultamiento aplica a la cuenta que vio la encuesta y al feed Abierto. Las otras cuentas y los accesos existentes, como búsqueda, enlaces compartidos y Estadísticas, conservan sus reglas.">Hiding is specific to the viewer’s account and the Open feed. Other viewers and existing entry points such as search, shared links and Statistics follow their usual rules.</li>
+</ul></article>
+<article><h3 data-en="Performance and testing" data-es="Rendimiento y pruebas">Performance and testing</h3><p data-en="Compare p95 feed load time and endpoint latency with the baseline. Agree on a budget before rollout. Check query cost and pagination under realistic volumes, including when many candidates become ineligible." data-es="Comparar el p95 del tiempo de carga del feed y de la latencia del endpoint con la línea base. Acordar un límite antes del despliegue. Revisar el costo de las consultas y la paginación con volúmenes realistas, incluso cuando muchas encuestas dejen de ser elegibles.">Compare p95 feed load time and endpoint latency with the baseline. Agree on a budget before rollout. Check query cost and pagination under realistic volumes, including when many candidates become ineligible.</p><p data-en="Cover views one to three, repeated scrolling, refresh, duplicate and delayed events, switching accounts, a vote arriving near the third view, and pages with few eligible polls. Verify other entry points in UAT." data-es="Cubrir vistas de la primera a la tercera, desplazamiento repetido, actualización, eventos duplicados y tardíos, cambio de cuenta, un voto cerca de la tercera vista y páginas con pocas encuestas elegibles. Verificar los otros accesos en UAT.">Cover views one to three, repeated scrolling, refresh, duplicate and delayed events, switching accounts, a vote arriving near the third view, and pages with few eligible polls. Verify other entry points in UAT.</p></article>
+<article><h3 data-en="Rollout and measurement" data-es="Despliegue y medición">Rollout and measurement</h3><p data-en="Use a feature flag and compare an account-level pilot cohort with the current feed. Track the share of eligible feed sessions with at least one vote on a poll the participant had not seen before. Check that impressions after the third view fall in the treatment." data-es="Usar una bandera de activación y comparar una cohorte piloto asignada por cuenta con el feed actual. Medir el porcentaje de sesiones elegibles con al menos un voto en una encuesta que la persona no había visto. Comprobar que bajen las impresiones posteriores a la tercera vista en el grupo piloto.">Use a feature flag and compare an account-level pilot cohort with the current feed. Track the share of eligible feed sessions with at least one vote on a poll the participant had not seen before. Check that impressions after the third view fall in the treatment.</p><p data-en="Monitor overall voting, empty feed rate, errors and p95 latency. Agree on limits before launch and disable the flag if the rollout breaches them." data-es="Monitorear la votación total, la proporción de feeds vacíos, los errores y la latencia p95. Acordar límites antes del lanzamiento y desactivar la regla si se superan.">Monitor overall voting, empty feed rate, errors and p95 latency. Agree on limits before launch and disable the flag if the rollout breaches them.</p></article>
+</div>
+</section>
+<section class="panel" id="measurement">
+<h2 data-en="Measurement from delivery to outcomes" data-es="Medición desde la entrega hasta los resultados">Measurement from delivery to outcomes</h2>
+<div class="cards">
+<article><h3 data-en="Delivery and forecasting" data-es="Entrega y pronóstico">Delivery and forecasting</h3><p data-en="Track blocked time, scope changes, dependencies, and cycle time. Update the delivery forecast when capacity or assumptions change." data-es="Dar seguimiento a bloqueos, cambios de alcance, dependencias y tiempo de ciclo. Actualizar el pronóstico de entrega cuando cambien la capacidad o los supuestos.">Track blocked time, scope changes, dependencies, and cycle time. Update the delivery forecast when capacity or assumptions change.</p></article>
+<article><h3 data-en="Release health" data-es="Estabilidad del lanzamiento">Release health</h3><p data-en="Review acceptance results, critical defects, errors, and latency. Decide with the release owner what would trigger a pause or rollback." data-es="Revisar resultados de aceptación, fallas críticas, errores y latencia. Acordar con la persona responsable qué justificaría pausar o revertir.">Review acceptance results, critical defects, errors, and latency. Decide with the release owner what would trigger a pause or rollback.</p></article>
+<article><h3 data-en="Product outcomes and diagnostics" data-es="Resultados de producto y diagnóstico">Product outcomes and diagnostics</h3><p data-en="Agree on the outcome, denominator, and baseline before building. For the feed example, measure successful loads, time to usable feed, card impressions, response starts and completions, and translation requests. Segment where it helps explain a drop." data-es="Acordar el resultado, el denominador y la línea base antes de construir. En el ejemplo del feed, medir cargas exitosas, tiempo hasta que el feed sea utilizable, impresiones, respuestas iniciadas y completadas, y solicitudes de traducción. Segmentar cuando ayude a explicar una caída.">Agree on the outcome, denominator, and baseline before building. For the feed example, measure successful loads, time to usable feed, card impressions, response starts and completions, and translation requests. Segment where it helps explain a drop.</p></article>
+<article><h3 data-en="Ownership and follow-up" data-es="Responsabilidades y seguimiento">Ownership and follow-up</h3><p data-en="Confirm who defines, instruments, and reviews each metric. Review whether unclear requirements led to rework and whether each release produced a follow-up decision." data-es="Confirmar quién define, instrumenta y revisa cada métrica. Revisar si requisitos poco claros causaron retrabajo y si cada lanzamiento produjo una decisión de seguimiento.">Confirm who defines, instruments, and reviews each metric. Review whether unclear requirements led to rework and whether each release produced a follow-up decision.</p></article>
+</div>
+<div class="metric-disclosure" id="metric-disclosure">
+<button type="button" class="metric-toggle" id="metric-toggle" aria-expanded="false" aria-controls="metric-details" data-en="Explore metrics" data-es="Explorar métricas">Explore metrics</button>
+<div id="metric-details" class="metric-details" hidden>
+<div class="metric-block metric-glance"><h2 data-en="Metrics" data-es="Métricas">Metrics</h2>
+<dl>
+<div><dt data-en="Delivery" data-es="Entrega">Delivery</dt><dd data-en="Blocked time · dependencies · cycle time" data-es="Tiempo bloqueado · dependencias · tiempo de ciclo">Blocked time · dependencies · cycle time</dd></div>
+<div><dt data-en="Release health" data-es="Salud del lanzamiento">Release health</dt><dd data-en="Critical defects · error rate · latency · rollback trigger" data-es="Defectos críticos · tasa de errores · latencia · umbral para revertir">Critical defects · error rate · latency · rollback trigger</dd></div>
+<div><dt data-en="Product outcome" data-es="Resultado de producto">Product outcome</dt><dd data-en="Survey journey: open → start → submit → confirm · completion · drop-off by step/device/version" data-es="Recorrido de encuesta: abrir → empezar → enviar → confirmar · finalización · abandono por paso, dispositivo o versión">Survey journey: open → start → submit → confirm · completion · drop-off by step/device/version</dd></div>
+<div><dt data-en="TPM effectiveness" data-es="Efectividad del TPM">TPM effectiveness</dt><dd data-en="Requirements-related rework · post-launch review coverage" data-es="Retrabajo por requisitos · cobertura de revisión posterior al lanzamiento">Requirements-related rework · post-launch review coverage</dd></div>
+<div><dt data-en="Measurement ownership" data-es="Responsabilidad de medición">Measurement ownership</dt><dd data-en="Define metric · instrument missing events · review and act" data-es="Definir la métrica · instrumentar los eventos faltantes · revisar y actuar">Define metric · instrument missing events · review and act</dd></div>
+</dl></div>
+<div class="metric-block"><h2 data-en="What each metric helps decide" data-es="Qué ayuda a decidir cada métrica">What each metric helps decide</h2>
+<div class="cards">
+<article><h3 data-en="During delivery" data-es="Durante la entrega">During delivery</h3><p data-en="Blocked time · ready-to-delivered time · dependency status → unblock, adjust scope, or revise timing." data-es="Tiempo bloqueado · tiempo de listo a entregado · estado de dependencias → desbloquear, ajustar alcance o revisar fechas.">Blocked time · ready-to-delivered time · dependency status → unblock, adjust scope, or revise timing.</p></article>
+<article><h3 data-en="At release" data-es="En el lanzamiento">At release</h3><p data-en="Critical defects · UAT results · error rate · latency → proceed, pause, or roll back." data-es="Defectos críticos · resultados de UAT · tasa de errores · latencia → proceder, pausar o revertir.">Critical defects · UAT results · error rate · latency → proceed, pause, or roll back.</p></article>
+<article><h3 data-en="After release" data-es="Después del lanzamiento">After release</h3><p data-en="Adoption · completion · support feedback → keep monitoring, investigate, or iterate." data-es="Adopción · finalización · feedback de soporte → seguir monitoreando, investigar o iterar.">Adoption · completion · support feedback → keep monitoring, investigate, or iterate.</p></article>
+<article><h3 data-en="TPM effectiveness" data-es="Efectividad del TPM">TPM effectiveness</h3><p data-en="Tickets reworked for unclear requirements ÷ tickets started. Releases with a timely metric review and follow-up decision ÷ releases supported." data-es="Tickets con retrabajo por requisitos poco claros ÷ tickets iniciados. Lanzamientos con revisión oportuna y decisión de seguimiento ÷ lanzamientos acompañados.">Tickets reworked for unclear requirements ÷ tickets started. Releases with a timely metric review and follow-up decision ÷ releases supported.</p></article>
+</div><p class="cue" data-en="Start with existing metrics. Define missing signals, agree who instruments them, and assign follow-up ownership." data-es="Partir de las métricas existentes. Definir las señales faltantes, acordar quién las instrumenta y asignar el seguimiento.">Start with existing metrics. Define missing signals, agree who instruments them, and assign follow-up ownership.</p>
+<h3 data-en="Illustrative survey journey" data-es="Ejemplo de recorrido de una encuesta">Illustrative survey journey</h3>
+<div class="journey"><div><strong data-en="Open" data-es="Abrir">Open</strong><small data-en="Load time · failures" data-es="Tiempo de carga · fallos">Load time · failures</small></div><div><strong data-en="Start" data-es="Empezar">Start</strong><small data-en="Starts ÷ opens" data-es="Inicios ÷ aperturas">Starts ÷ opens</small></div><div><strong data-en="Submit" data-es="Enviar">Submit</strong><small data-en="Submissions ÷ starters · failed attempts" data-es="Envíos ÷ inicios · intentos fallidos">Submissions ÷ starters · failed attempts</small></div><div><strong data-en="Confirm" data-es="Confirmar">Confirm</strong><small data-en="Confirmations ÷ successful submissions" data-es="Confirmaciones ÷ envíos exitosos">Confirmations ÷ successful submissions</small></div></div>
+<p data-en="Find the drop-off → segment by device, version, or survey type → inspect telemetry → review feedback → compare cohorts or test a change." data-es="Localizar el abandono → segmentar por dispositivo, versión o tipo de encuesta → revisar telemetría y feedback → comparar cohortes o probar un cambio.">Find the drop-off → segment by device, version, or survey type → inspect telemetry → review feedback → compare cohorts or test a change.</p></div>
+<div class="metric-block"><h2 data-en="Development metrics and forecasting" data-es="Métricas de desarrollo y pronóstico">Development metrics and forecasting</h2><p data-en="Engineering estimates the work. The TPM uses that estimate, team capacity and dependencies to forecast dates and surface delivery risks." data-es="Ingeniería estima el esfuerzo. El TPM usa esa estimación, la capacidad del equipo y las dependencias para pronosticar fechas y hacer visibles los riesgos de entrega.">Engineering estimates the work. The TPM uses that estimate, team capacity and dependencies to forecast dates and surface delivery risks.</p><div class="cards">
+<article><h3 data-en="Before commitment" data-es="Antes de comprometerse">Before commitment</h3><p data-en="Use comparable work, Engineering’s size range, and dependencies. Check whether tests, integration, and rollout are included." data-es="Usa trabajo comparable, el rango de Ingeniería y las dependencias. Comprueba si incluye pruebas, integración y despliegue.">Use comparable work, Engineering’s size range, and dependencies. Check whether tests, integration, and rollout are included.</p></article>
+<article><h3 data-en="During delivery" data-es="Durante la entrega">During delivery</h3><p data-en="Track blocked time, scope changes, dependencies, and work remaining. Update the forecast when assumptions change." data-es="Revisa tiempo bloqueado, cambios de alcance, dependencias y trabajo restante. Actualiza el pronóstico cuando cambien los supuestos.">Track blocked time, scope changes, dependencies, and work remaining. Update the forecast when assumptions change.</p></article>
+<article><h3 data-en="After delivery" data-es="Al cerrar la entrega">After delivery</h3><p data-en="Compare the original forecast with the actual delivery date. Identify whether the difference came from scope, waiting, or implementation surprises." data-es="Compara el pronóstico original con la fecha real. Identifica si la diferencia vino del alcance, las esperas o imprevistos de implementación.">Compare the original forecast with the actual delivery date. Identify whether the difference came from scope, waiting, or implementation surprises.</p></article>
+<article><h3 data-en="Example · Three-view feed rule" data-es="Ejemplo · Regla de tres vistas en el feed">Example · Three-view feed rule</h3><p data-en="If Engineering estimates two to four days of effort, forecast dates after confirming available capacity and when the impression events can be validated. If instrumentation needs more work, update the forecast and identify the dependency that changed it." data-es="Si Ingeniería estima entre dos y cuatro días de esfuerzo, pronosticar fechas después de confirmar la capacidad disponible y cuándo se pueden validar los eventos de impresión. Si la instrumentación requiere trabajo adicional, actualizar el pronóstico e identificar la dependencia que lo cambió.">If Engineering estimates two to four days of effort, forecast dates after confirming available capacity and when the impression events can be validated. If instrumentation needs more work, update the forecast and identify the dependency that changed it.</p></article>
+</div></div>
+</div>
+</div>
+</section>
+<section class="panel" id="validation">
+<h2 data-en="What to validate with the Anketa team" data-es="Qué validar con el equipo de Anketa">What to validate with the Anketa team</h2>
+<p data-en="Start with a recent feature and trace it from the original request through release and results. Ask for a simple ticket and a complex one to see how the team works in practice." data-es="Empezar por una funcionalidad reciente y seguirla desde la solicitud inicial hasta el lanzamiento y sus resultados. Revisar un ticket sencillo y otro complejo para entender cómo trabaja el equipo en la práctica.">Start with a recent feature and trace it from the original request through release and results. Ask for a simple ticket and a complex one to see how the team works in practice.</p><div class="cards">
+<article><h3 data-en="Strategy and coordination" data-es="Estrategia y coordinación">Strategy and coordination</h3><p data-en="What outcomes matter now? Which users and product areas are in scope? Who owns cross-team priorities when initiatives compete?" data-es="¿Qué resultados importan hoy? ¿Qué usuarios y áreas forman parte del alcance? ¿Quién decide entre iniciativas que compiten entre equipos?">What outcomes matter now? Which users and product areas are in scope? Who owns cross-team priorities when initiatives compete?</p></article>
+<article><h3 data-en="Intake, refinement, and estimates" data-es="Recepción, refinamiento y estimaciones">Intake, refinement, and estimates</h3><p data-en="Where do requests enter? What makes a ticket ready? When does Engineering estimate, and who revisits scope if the forecast changes?" data-es="¿Por dónde entran las solicitudes? ¿Qué necesita un ticket para estar listo? ¿Cuándo estima Ingeniería y quién revisa el alcance si cambia el pronóstico?">Where do requests enter? What makes a ticket ready? When does Engineering estimate, and who revisits scope if the forecast changes?</p></article>
+<article><h3 data-en="Release and feedback" data-es="Lanzamiento y retroalimentación">Release and feedback</h3><p data-en="What is the usual release cadence, and what would justify a release outside that cadence? Who signs off, monitors rollout health, and follows up on feedback or incidents?" data-es="¿Cuál es la cadencia habitual de lanzamientos y qué justificaría lanzar por fuera de ella? ¿Quién aprueba, monitorea el despliegue y da seguimiento a comentarios o incidentes?">What is the usual release cadence, and what would justify a release outside that cadence? Who signs off, monitors rollout health, and follows up on feedback or incidents?</p></article>
+<article><h3 data-en="Early expectations for the TPM" data-es="Expectativas iniciales para el TPM">Early expectations for the TPM</h3><p data-en="What should the TPM own or improve first? Which signals would tell the team after 90 days that the role is helping?" data-es="¿De qué debería hacerse cargo el TPM primero y qué debería mejorar? ¿Qué señales mostrarían al equipo a los 90 días que el rol está aportando?">What should the TPM own or improve first? Which signals would tell the team after 90 days that the role is helping?</p></article>
+</div>
+</section>
+</div>
+<div id="summary" class="view" hidden>
+<section class="panel">
+<h2 data-en="Executive summary" data-es="Resumen ejecutivo">Executive summary</h2>
+<p data-en="A guide to understanding the TPM role at Anketa, from how work is prioritized to how releases are measured. The proposed workflow is a starting point for validation with the team." data-es="Guía para entender el rol TPM en Anketa, desde cómo se prioriza el trabajo hasta cómo se miden los lanzamientos. El flujo propuesto es un punto de partida para validarlo con el equipo.">A guide to understanding the TPM role at Anketa, from how work is prioritized to how releases are measured. The proposed workflow is a starting point for validation with the team.</p><div class="cards">
+<article><h3 data-en="Role and handoffs" data-es="Rol y coordinación">Role and handoffs</h3><p data-en="Clarify the relationship between Business, Product, and Engineering, including who prioritizes, estimates, approves release, and reviews outcomes." data-es="Aclarar la relación entre Negocio, Producto e Ingeniería, incluido quién prioriza, estima, aprueba lanzamientos y revisa resultados.">Clarify the relationship between Business, Product, and Engineering, including who prioritizes, estimates, approves release, and reviews outcomes.</p></article>
+<article><h3 data-en="Applied example" data-es="Ejemplo aplicado">Applied example</h3><p data-en="The Android feed walkthrough, conceptual poll model and engineering ticket show how to translate a product observation into testable delivery work. The ticket proposes hiding polls after three views without a vote." data-es="El recorrido del feed de Android, el modelo conceptual de encuestas y el ticket de Ingeniería muestran cómo convertir una observación en trabajo verificable. El ticket propone ocultar encuestas tras tres vistas sin votar.">The Android feed walkthrough, conceptual poll model and engineering ticket show how to translate a product observation into testable delivery work. The ticket proposes hiding polls after three views without a vote.</p></article>
+<article><h3 data-en="First conversation with the team" data-es="Primera conversación con el equipo">First conversation with the team</h3><p data-en="Walk through a recent feature and confirm who made each decision, what was measured, and what changed afterward." data-es="Recorrer una funcionalidad reciente y confirmar quién tomó cada decisión, qué se midió y qué cambió después.">Walk through a recent feature and confirm who made each decision, what was measured, and what changed afterward.</p></article>
+</div>
+</section>
+</div>
+<div id="architecture" class="view" hidden>
+<section class="panel">
+<h2 data-en="Architecture and system boundaries" data-es="Arquitectura y límites del sistema">Architecture and system boundaries</h2>
+<p data-en="The job description lists backend, web and mobile technologies. Confirm the deployed topology, contracts, integrations and ownership with Engineering." data-es="La descripción del cargo menciona tecnologías de backend, web y móvil. Confirmar con Ingeniería la topología desplegada, los contratos, las integraciones y sus responsables.">The job description lists backend, web and mobile technologies. Confirm the deployed topology, contracts, integrations and ownership with Engineering.</p>
+<div class="cards">
+<article><h3 data-en="Backend" data-es="Backend">Backend</h3><p data-en="Node.js, TypeScript and NestJS. Prisma and relational data modeling. REST, Swagger/OpenAPI, authentication, authorization and Jest." data-es="Node.js, TypeScript y NestJS. Prisma y modelado relacional. REST, Swagger/OpenAPI, autenticación, autorización y Jest.">Node.js, TypeScript and NestJS. Prisma and relational data modeling. REST, Swagger/OpenAPI, authentication, authorization and Jest.</p></article>
+<article><h3 data-en="Web" data-es="Web">Web</h3><p data-en="React and TypeScript. Check state, responsive behavior, error handling and performance where web is affected." data-es="React y TypeScript. Revisar el estado, la adaptación a pantalla, los errores y el rendimiento donde haya cambios en web.">React and TypeScript. Check state, responsive behavior, error handling and performance where web is affected.</p></article>
+<article><h3 data-en="Mobile" data-es="Móvil">Mobile</h3><p data-en="Flutter and Dart with Bloc and GoRouter. Check client state, navigation and compatibility with released app versions." data-es="Flutter y Dart con Bloc y GoRouter. Revisar el estado del cliente, la navegación y la compatibilidad con versiones publicadas.">Flutter and Dart with Bloc and GoRouter. Check client state, navigation and compatibility with released app versions.</p></article>
+<article><h3 data-en="TPM and QA review" data-es="Revisión del TPM y QA">TPM and QA review</h3><p data-en="Review contracts, business rules, data constraints, performance and failure cases. Compare the implementation with the acceptance criteria and agree on telemetry and rollback." data-es="Revisar contratos, reglas, restricciones de datos, rendimiento y fallas. Comparar la implementación con los criterios de aceptación y acordar la telemetría y la reversión.">Review contracts, business rules, data constraints, performance and failure cases. Compare the implementation with the acceptance criteria and agree on telemetry and rollback.</p></article>
+</div>
+</section>
+<section class="panel">
+<h2 data-en="Illustrative request flows" data-es="Flujos técnicos ilustrativos">Illustrative request flows</h2>
+<div class="cards">
+<article><h3 data-en="Feed and repeat exposure" data-es="Feed y exposiciones repetidas">Feed and repeat exposure</h3><p data-en="Mobile renders the card and records qualifying views. The feed reads the viewer’s impression count and vote status when building a page. Confirm who owns each signal, how quickly it reaches the feed, and where the rule sits relative to ranking and pagination." data-es="Móvil muestra la tarjeta y registra vistas que cumplen la regla. El feed consulta el conteo de impresiones y el estado del voto de la persona al armar una página. Confirmar quién gestiona cada señal, cuándo llega al feed y dónde se aplica la regla respecto al ranking y la paginación.">Mobile renders the card and records qualifying views. The feed reads the viewer’s impression count and vote status when building a page. Confirm who owns each signal, how quickly it reaches the feed, and where the rule sits relative to ranking and pagination.</p></article>
+<article><h3 data-en="Reminder hypothesis" data-es="Hipótesis de recordatorios">Reminder hypothesis</h3><p data-en="A scheduled job could verify poll status, prior votes and consent, then send email or push and record the outcome. Confirm whether there is a scheduler, which services own those rules, and how a push opens the poll." data-es="Un trabajo programado podría verificar el estado de la encuesta, el voto previo y el consentimiento, y luego enviar correo o push y registrar el resultado. Confirmar si hay un programador, qué servicios gestionan esas reglas y cómo un push abre la encuesta.">A scheduled job could verify poll status, prior votes and consent, then send email or push and record the outcome. Confirm whether there is a scheduler, which services own those rules, and how a push opens the poll.</p></article>
+</div>
+</section>
+</div>
+</main>
+<script>
+const buttons = document.querySelectorAll('[data-view]');
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    for (const option of buttons) {
+      const active = option === button;
+      option.setAttribute('aria-pressed', String(active));
+      document.getElementById(option.dataset.view).hidden = !active;
+    }
+    window.scrollTo(0, 0);
+  });
+}
+const language = document.getElementById('language');
+function setLanguage(code) {
+  document.documentElement.lang = code;
+  document.title = code === 'es' ? 'Anketa · Gestión técnica de producto' : 'Anketa · Technical Product Management';
+  document.querySelectorAll('[data-es][data-en]').forEach(node => {
+    node.textContent = node.dataset[code];
+  });
+  document.querySelectorAll('[data-alt-es][data-alt-en]').forEach(node => {
+    node.alt = node.dataset[`alt${code === 'es' ? 'Es' : 'En'}`];
+  });
+  document.querySelectorAll('[data-aria-es][data-aria-en]').forEach(node => {
+    node.setAttribute('aria-label', node.dataset[`aria${code === 'es' ? 'Es' : 'En'}`]);
+  });
+  language.setAttribute('aria-label', code === 'es' ? 'Idioma' : 'Language');
+}
+language.addEventListener('change', () => setLanguage(language.value));
+setLanguage(language.value);
+
+const metricDisclosure = document.getElementById('metric-disclosure');
+const metricToggle = document.getElementById('metric-toggle');
+const metricDetails = document.getElementById('metric-details');
+let metricPinned = false;
+
+function showMetricDetails(open) {
+  metricDetails.hidden = !open;
+  metricToggle.setAttribute('aria-expanded', String(open));
+}
+
+metricToggle.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') showMetricDetails(true);
+});
+metricDisclosure.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !metricPinned) showMetricDetails(false);
+});
+metricToggle.addEventListener('click', () => {
+  metricPinned = !metricPinned;
+  showMetricDetails(metricPinned);
+});
+metricDisclosure.addEventListener('focusout', event => {
+  if (!metricPinned && !metricDisclosure.contains(event.relatedTarget) &&
+      !metricDisclosure.matches(':hover')) showMetricDetails(false);
+});
+metricDisclosure.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || metricDetails.hidden) return;
+  metricPinned = false;
+  showMetricDetails(false);
+  metricToggle.focus();
+});
+</script>
+</body>
+</html>
