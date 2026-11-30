@@ -126,6 +126,423 @@ footer{color:var(--muted)}
 .ticket-criteria { margin: 8px 0 0; padding-left: 20px; }
 .ticket-criteria li + li { margin-top: 8px; }
 </style>
+<style>
+/* Team workflow */
+#workflow .workflow-map {
+  --wf-row: 112px;
+  --wf-gap: clamp(1.2rem, 5vw, 5rem);
+  --wf-accent: #ffd0ae;
+  --wf-line: #6c7486;
+  margin-top: 1.6rem;
+}
+#workflow .workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: var(--wf-row);
+  column-gap: var(--wf-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0 .85rem 0 0;
+}
+#workflow .workflow-steps > li { position: relative; min-width: 0; }
+#workflow .workflow-steps > li:nth-child(4) { grid-area: 2 / 3; }
+#workflow .workflow-steps > li:nth-child(5) { grid-area: 2 / 2; }
+#workflow .workflow-steps > li:nth-child(6) { grid-area: 2 / 1; }
+#workflow .workflow-step {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .45rem;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 .15rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--ink);
+  text-align: center;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+#workflow .workflow-number {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--wf-line);
+  background: #22242b;
+  color: #fff5ee;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 180ms, color 180ms, box-shadow 180ms;
+}
+#workflow .workflow-step.is-preview .workflow-number {
+  background: var(--wf-accent);
+  border-color: var(--wf-accent);
+  color: #241a17;
+  box-shadow: 0 0 1.15rem #efaa7859;
+}
+#workflow .workflow-connector {
+  position: absolute;
+  z-index: 0;
+  top: 1.375rem;
+  left: calc(50% + 1.65rem);
+  width: calc(100% + var(--wf-gap) - 3.3rem);
+  border-top: 2px solid var(--wf-line);
+  color: var(--wf-line);
+  pointer-events: none;
+}
+#workflow .workflow-connector::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 0;
+  width: .5rem;
+  height: .5rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+#workflow li:is(:nth-child(4), :nth-child(5)) .workflow-connector {
+  left: auto;
+  right: calc(50% + 1.65rem);
+}
+#workflow li:is(:nth-child(4), :nth-child(5)) .workflow-connector::after {
+  right: auto;
+  left: 0;
+  transform: rotate(-135deg);
+}
+#workflow li:nth-child(3) .workflow-connector {
+  right: -.85rem;
+  width: auto;
+  height: calc(var(--wf-row) + 2px);
+  border-right: 2px solid var(--wf-line);
+  border-bottom: 2px solid var(--wf-line);
+  border-radius: 0 1.15rem 1.15rem 0;
+}
+#workflow li:nth-child(3) .workflow-connector::after {
+  top: auto;
+  bottom: -5px;
+  right: auto;
+  left: 0;
+  transform: rotate(-135deg);
+}
+#workflow .workflow-loops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem 1.35rem;
+  margin: 0 auto 1rem;
+}
+#workflow .workflow-return {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: baseline;
+  padding: .3rem .12rem;
+  border: 0;
+  border-bottom: 1px dashed #b6927c;
+  background: transparent;
+  color: var(--wf-accent);
+  text-align: start;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+#workflow .workflow-return:hover { color: #fff; }
+#workflow .workflow-return span:first-child { white-space: nowrap; }
+#workflow .workflow-details {
+  display: grid;
+  padding: .7rem 0 .7rem 1rem;
+  border-left: 2px solid var(--wf-accent);
+}
+#workflow .workflow-details > article { grid-area: 1 / 1; }
+#workflow .workflow-details > article[aria-hidden="true"] { visibility: hidden; }
+#workflow .workflow-details > article h3 { margin: 0 0 .25rem; }
+#workflow .workflow-details > article p { margin: 0; color: var(--muted); }
+#workflow .workflow-details > article[aria-hidden="false"] {
+  animation: workflow-detail-in 180ms ease-out both;
+}
+#workflow .workflow-map.is-in-view .workflow-number {
+  animation: workflow-node 690ms ease-out calc(var(--wf-index) * 390ms) both;
+}
+#workflow .workflow-map.is-in-view .workflow-connector {
+  animation: workflow-connector 680ms ease-out calc(var(--wf-index) * 390ms + 280ms) both;
+}
+@keyframes workflow-node {
+  45% { border-color: #ffd0ae; box-shadow: 0 0 1.5rem #efaa7880; }
+}
+@keyframes workflow-connector {
+  42% { border-color: #ffd0ae; color: #ffd0ae; filter: drop-shadow(0 0 4px #efaa78); }
+}
+@keyframes workflow-detail-in {
+  from { opacity: .58; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 620px) {
+  #workflow .workflow-steps {
+    display: block;
+    padding: 0;
+  }
+  #workflow .workflow-steps > li { min-height: 3.85rem; }
+  #workflow .workflow-step {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    justify-items: start;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    gap: .7rem;
+    text-align: start;
+  }
+  #workflow .workflow-map li .workflow-connector {
+    inset: 2.75rem auto 0 1.35rem;
+    width: 0;
+    height: auto;
+    border: 0;
+    border-left: 2px solid var(--wf-line);
+    border-radius: 0;
+  }
+  #workflow .workflow-map li .workflow-connector::after {
+    top: auto;
+    right: auto;
+    bottom: .2rem;
+    left: -5px;
+    transform: rotate(135deg);
+  }
+  #workflow .workflow-loops { justify-content: start; }
+  #workflow .workflow-details {
+    margin: .45rem 0 .9rem 3.45rem;
+    padding: .2rem 0 .2rem .7rem;
+  }
+  #workflow .workflow-details > article[aria-hidden="true"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workflow .workflow-map.is-in-view .workflow-number,
+  #workflow .workflow-map.is-in-view .workflow-connector,
+  #workflow .workflow-map .workflow-details > article {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Overview and role detail sit side by side when there is room. */
+#workflow .workflow-map {
+  --wf-row: 108px;
+  --wf-gap: clamp(.85rem, 2.3vw, 2.75rem);
+  --wf-line: #60687a;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(.85rem, 2vw, 1.65rem);
+  align-items: stretch;
+}
+#workflow .workflow-board {
+  display: grid;
+  align-content: center;
+  padding: 1.35rem .95rem .9rem 1.05rem;
+  border: 1px solid #817a812e;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 77% 18%, #38465b40, transparent 68%),
+    radial-gradient(circle, #d7d7ef24 1px, transparent 1px) 0 0 / 19px 19px,
+    #17191f;
+}
+#workflow .workflow-step {
+  font-size: clamp(.85rem, 1.24vw, 1rem);
+  gap: .65rem;
+}
+#workflow .workflow-number {
+  position: relative;
+  border: 1px solid #8a91a8;
+  outline: 1px solid #8a91a842;
+  outline-offset: .21rem;
+  color: #fff0e2;
+  background: linear-gradient(140deg, #3a3a48, #20222d 72%);
+  box-shadow: inset 0 1px 0 #ffffff20;
+  transition: background 180ms, outline-color 180ms, box-shadow 180ms, transform 180ms;
+}
+#workflow .workflow-step.is-preview .workflow-number {
+  transform: scale(1.09);
+  outline-color: #ffc9a584;
+  background: linear-gradient(135deg, #ffe2c2, #eea773);
+}
+#workflow .workflow-step.is-preview > span:last-child { color: var(--wf-accent); }
+#workflow .workflow-loops {
+  justify-content: start;
+  display: grid;
+  width: min(100%, 29rem);
+  gap: .15rem;
+  margin-bottom: 0;
+}
+#workflow .workflow-return {
+  padding: .5rem .25rem;
+  width: fit-content;
+  border-bottom-color: #b6927c70;
+  color: #e2c9c0;
+}
+#workflow .workflow-return span:first-child {
+  margin-right: .25rem;
+  color: var(--wf-accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+#workflow .workflow-details {
+  padding: .95rem 1rem;
+  border: 1px solid #b392802e;
+  border-left: 2px solid #efa77d;
+  border-radius: .65rem;
+  background: linear-gradient(145deg, #33282a, #1a1c23 64%);
+}
+#workflow .workflow-details > article h3 {
+  color: #ffe0c8;
+  line-height: 1.3;
+}
+#workflow .workflow-details > article p {
+  font-size: .9rem;
+  line-height: 1.5;
+}
+#workflow .workflow-roles {
+  margin-top: .9rem;
+  padding-top: .65rem;
+  border-top: 1px solid #f5d5b72f;
+}
+#workflow .workflow-roles h4 {
+  margin: 0 0 .45rem;
+  color: #ffe0c8;
+  font-size: .8rem;
+  font-weight: 750;
+}
+#workflow .workflow-roles dl { display: grid; gap: .5rem; margin: 0; }
+#workflow .workflow-roles dl div {
+  display: grid;
+  grid-template-columns: minmax(5.35rem, 29%) minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
+}
+#workflow .workflow-roles dt {
+  justify-self: start;
+  padding: .14rem .4rem;
+  border: 1px solid #d8a48146;
+  border-radius: .34rem;
+  background: #a45f3824;
+  color: #ffe2ca;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#workflow .workflow-roles dd {
+  margin: 0;
+  color: #e0d2cb;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+#workflow li.is-on-path .workflow-connector {
+  border-color: #d8a481;
+  color: #d8a481;
+}
+#workflow .workflow-connector::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 1.5rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #ffe2c2);
+  box-shadow: 0 0 10px #efaa78a8;
+  opacity: 0;
+}
+#workflow .workflow-map.is-in-view .workflow-connector::before {
+  animation: workflow-trace 660ms ease-in-out calc(var(--wf-index) * 530ms + 280ms) both;
+}
+#workflow .workflow-map.is-in-view li:is(:nth-child(4), :nth-child(5)) .workflow-connector::before {
+  animation-direction: reverse;
+}
+#workflow .workflow-map.is-in-view li:nth-child(3) .workflow-connector::before {
+  width: .4rem;
+  height: .4rem;
+  background: #ffe2c2;
+  animation-name: workflow-turn;
+}
+#workflow .workflow-map.is-in-view .workflow-number {
+  animation-delay: calc(var(--wf-index) * 530ms);
+}
+#workflow .workflow-map.is-in-view .workflow-connector {
+  animation-delay: calc(var(--wf-index) * 530ms + 280ms);
+}
+@keyframes workflow-trace {
+  0% { left: 0; opacity: 0; }
+  20%, 78% { opacity: 1; }
+  100% { left: calc(100% - 1.5rem); opacity: 0; }
+}
+@keyframes workflow-turn {
+  0% { left: 0; top: -3px; opacity: 0; }
+  24% { left: calc(100% - 3px); top: -3px; opacity: 1; }
+  76% { left: calc(100% - 3px); top: calc(100% - 3px); opacity: 1; }
+  100% { left: 0; top: calc(100% - 3px); opacity: 0; }
+}
+@media (max-width: 930px) {
+  #workflow .workflow-map { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  #workflow .workflow-board { padding: .85rem; }
+  #workflow .workflow-step {
+    gap: .7rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    justify-items: start;
+  }
+  #workflow .workflow-details {
+    margin: .45rem 0 .85rem 3.4rem;
+    padding: .65rem .55rem;
+  }
+  #workflow .workflow-roles dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+  }
+  #workflow .workflow-roles dl { gap: .6rem; }
+  #workflow .workflow-map.is-in-view li:nth-child(n) .workflow-connector::before {
+    left: -3px;
+    width: .32rem;
+    height: .7rem;
+    animation-name: workflow-trace-vertical;
+    animation-direction: normal;
+  }
+}
+@keyframes workflow-trace-vertical {
+  0% { top: 0; opacity: 0; }
+  18%, 77% { opacity: .9; }
+  100% { top: calc(100% - .7rem); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workflow .workflow-map.is-in-view li:nth-child(n) .workflow-connector::before {
+    animation: none;
+  }
+  #workflow .workflow-step .workflow-number { transition: none; }
+}
+
+#workflow .workflow-board { position: relative; }
+#workflow .workflow-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#workflow .workflow-step.is-arrival .workflow-number {
+  outline-color: #ffe0b9;
+  box-shadow: 0 0 1.3rem #ffbc84c4, inset 0 0 .65rem #ffd0ae66;
+}
+
+#overview .cards article ul {
+  margin: .45rem 0 0;
+  padding-inline-start: 1.15rem;
+}
+#overview .cards article li + li { margin-top: .3rem; }
+#overview .cards article li::marker { color: #eebf9e; }
+</style>
 </head>
 <body>
 <main>
@@ -136,35 +553,76 @@ footer{color:var(--muted)}
 <p data-en="What a TPM needs to understand and validate, from business requests and product priorities to engineering delivery and release outcomes." data-es="Qué necesita entender y validar un TPM, desde las solicitudes de Negocio y las prioridades de Producto hasta la entrega de Ingeniería y los resultados del lanzamiento.">What a TPM needs to understand and validate, from business requests and product priorities to engineering delivery and release outcomes.</p>
 </header>
 <div id="case" class="view">
-<nav aria-label="Guide sections" data-aria-en="Guide sections" data-aria-es="Secciones de la guía"><a href="#overview" data-en="TPM role" data-es="Rol TPM">TPM role</a><a href="#workflow" data-en="Team workflow" data-es="Flujo entre equipos">Team workflow</a><a href="#flow" data-en="Feed case" data-es="Caso del feed">Feed case</a><a href="#opportunities" data-en="Open questions" data-es="Preguntas abiertas">Open questions</a><a href="#model" data-en="Data model" data-es="Modelo de datos">Data model</a><a href="#delivery" data-en="Engineering ticket" data-es="Ticket de Ingeniería">Engineering ticket</a><a href="#measurement" data-en="Metrics" data-es="Métricas">Metrics</a><a href="#validation" data-en="Team validation" data-es="Validación con el equipo">Team validation</a></nav>
+<nav aria-label="Guide sections" data-aria-en="Guide sections" data-aria-es="Secciones de la guía"><a href="#overview" data-en="TPM role" data-es="Rol TPM">TPM role</a><a href="#workflow" data-en="Team workflow" data-es="Flujo entre equipos">Team workflow</a><a href="#flow" data-en="Feed case" data-es="Caso del feed">Feed case</a><a href="#opportunities" data-en="Open questions" data-es="Preguntas abiertas">Open questions</a><a href="#model" data-en="Data model" data-es="Modelo de datos">Data model</a><a href="#measurement" data-en="Metrics" data-es="Métricas">Metrics</a></nav>
 <section class="panel" id="overview">
 <h2 data-en="Scope of the TPM role" data-es="Alcance del rol TPM">Scope of the TPM role</h2>
 <p data-en="This guide explores what a Technical Product Manager would need to understand and validate to work on Anketa, from the first business request to the outcome after release." data-es="Esta guía explora qué necesita entender y validar un Technical Product Manager para trabajar en Anketa, desde la primera solicitud de Negocio hasta el resultado después del lanzamiento.">This guide explores what a Technical Product Manager would need to understand and validate to work on Anketa, from the first business request to the outcome after release.</p><div class="cards">
-<article><h3 data-en="Business and Product" data-es="Negocio y Producto">Business and Product</h3><p data-en="Understand who uses the product, which outcomes matter, who brings requests, and how priorities are set across product areas." data-es="Entender quién usa el producto, qué resultados importan, de dónde llegan las solicitudes y cómo se prioriza entre áreas.">Understand who uses the product, which outcomes matter, who brings requests, and how priorities are set across product areas.</p></article>
-<article><h3 data-en="Engineering and delivery" data-es="Ingeniería y entrega">Engineering and delivery</h3><p data-en="Translate the selected problem into work that can be estimated, built, and verified. Surface constraints early and revisit scope when new information changes the trade-off." data-es="Traducir el problema priorizado en trabajo que se pueda estimar, construir y verificar. Hacer visibles las restricciones temprano y revisar el alcance cuando cambien las condiciones.">Translate the selected problem into work that can be estimated, built, and verified. Surface constraints early and revisit scope when new information changes the trade-off.</p></article>
-<article><h3 data-en="Release and learning" data-es="Lanzamiento y aprendizaje">Release and learning</h3><p data-en="Clarify who approves release, how teams monitor the rollout, and who follows up on results, defects, and feedback." data-es="Aclarar quién aprueba el lanzamiento, cómo se monitorea el despliegue y quién da seguimiento a resultados, fallas y comentarios.">Clarify who approves release, how teams monitor the rollout, and who follows up on results, defects, and feedback.</p></article>
+<article><h3 data-en="Business and Product" data-es="Negocio y Producto">Business and Product</h3><ul><li data-en="Identify who uses the product and which outcomes matter." data-es="Identificar quién usa el producto y qué resultados importan.">Identify who uses the product and which outcomes matter.</li><li data-en="Find out who brings requests and how priorities are set across product areas." data-es="Entender de dónde llegan las solicitudes y cómo se priorizan entre áreas.">Find out who brings requests and how priorities are set across product areas.</li></ul></article>
+<article><h3 data-en="Engineering and delivery" data-es="Ingeniería y entrega">Engineering and delivery</h3><ul><li data-en="Turn the selected problem into work Engineering can estimate, build, and verify." data-es="Traducir el problema priorizado en trabajo que Ingeniería pueda estimar, construir y verificar.">Turn the selected problem into work Engineering can estimate, build, and verify.</li><li data-en="Surface constraints early and revisit scope when new information changes the trade-off." data-es="Hacer visibles las restricciones temprano y revisar el alcance si la nueva información cambia la decisión.">Surface constraints early and revisit scope when new information changes the trade-off.</li></ul></article>
+<article><h3 data-en="Release and learning" data-es="Lanzamiento y aprendizaje">Release and learning</h3><ul><li data-en="Clarify who approves the release." data-es="Aclarar quién aprueba el lanzamiento.">Clarify who approves the release.</li><li data-en="Agree on how teams will monitor the rollout." data-es="Acordar cómo se monitoreará el despliegue.">Agree on how teams will monitor the rollout.</li><li data-en="Identify who follows up on results, defects, and feedback." data-es="Identificar quién da seguimiento a resultados, fallas y comentarios.">Identify who follows up on results, defects, and feedback.</li></ul></article>
 <article><h3 data-en="Evidence used in this guide" data-es="Evidencia de esta guía">Evidence used in this guide</h3><p data-en="The Android feed is the flow mapped in detail. The operating model, suggested ownership, conceptual data model, and experiments are working hypotheses to validate with the team." data-es="El feed de Android es el recorrido mapeado en detalle. El flujo de trabajo, las responsabilidades sugeridas, el modelo conceptual y los experimentos son hipótesis por validar con el equipo.">The Android feed is the flow mapped in detail. The operating model, suggested ownership, conceptual data model, and experiments are working hypotheses to validate with the team.</p></article>
 </div>
 </section>
 <section class="panel" id="workflow">
 <h2 data-en="From Business and Product to Engineering" data-es="De Negocio y Producto a Ingeniería">From Business and Product to Engineering</h2>
-<p data-en="A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it." data-es="Flujo propuesto para discutir con el equipo. Confirmar responsabilidades y tiempos con una funcionalidad reciente antes de aplicarlo.">A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it.</p><div class="cards">
-<article><h3 data-en="1 · Receive the business request" data-es="1 · Recibir la solicitud de Negocio">1 · Receive the business request</h3><p data-en="Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one." data-es="Registrar el problema del usuario, la evidencia, el resultado esperado, la urgencia y cualquier fecha límite. Confirmar por dónde entran las solicitudes y quién se hace cargo.">Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one.</p></article>
-<article><h3 data-en="2 · Prioritize with Product" data-es="2 · Priorizar con Producto">2 · Prioritize with Product</h3><p data-en="Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment." data-es="Comparar la solicitud con otras iniciativas, compromisos y dependencias entre áreas. Confirmar quién ordena el backlog y quién puede cambiar un compromiso.">Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment.</p></article>
-<article><h3 data-en="3 · Get early input from Engineering" data-es="3 · Pedir un aporte temprano de Ingeniería">3 · Get early input from Engineering</h3><p data-en="Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate." data-es="Pedir una estimación preliminar o una investigación técnica cuando la viabilidad, la integración, el costo o el riesgo puedan cambiar la prioridad. Registrar los supuestos de la estimación.">Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate.</p></article>
-<article><h3 data-en="4 · Refine the work and forecast delivery" data-es="4 · Refinar el trabajo y estimar la entrega">4 · Refine the work and forecast delivery</h3><p data-en="Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery." data-es="Producto y el TPM proponen alcance y criterios de aceptación. Ingeniería estima e identifica dependencias. Si la estimación cambia la conveniencia de la propuesta, volver a Producto para recortar, aplazar o revisar fechas. Usar capacidad y dependencias para pronosticar la entrega.">Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery.</p></article>
-<article><h3 data-en="5 · Verify and release" data-es="5 · Verificar y lanzar">5 · Verify and release</h3><p data-en="Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch." data-es="Aclarar requisitos durante la implementación. Revisar pruebas de aceptación, fallas conocidas, telemetría y opciones de despliegue o reversión. Confirmar quién toma la decisión antes de lanzar.">Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch.</p></article>
-<article><h3 data-en="6 · Review outcomes and feed findings back" data-es="6 · Revisar resultados y devolver hallazgos al backlog">6 · Review outcomes and feed findings back</h3><p data-en="Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work." data-es="Comparar resultados de producto y estabilidad del lanzamiento con la línea base. Revisar registros y comentarios de usuarios con los equipos correspondientes. Decidir si continuar, ajustar, pausar o crear trabajo de seguimiento.">Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work.</p></article>
+<p data-en="A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it." data-es="Flujo propuesto para discutir con el equipo. Confirmar responsabilidades y tiempos con una funcionalidad reciente antes de aplicarlo.">A proposed workflow for discussion with the team. Confirm responsibilities and timing against a recent feature before applying it.</p>
+<div class="workflow-map">
+<div class="workflow-board">
+<ol class="workflow-steps">
+<li style="--wf-index: 0">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-1" aria-pressed="true">
+<span class="workflow-number">1</span><span data-en="Receive request" data-es="Recibir solicitud">Receive request</span>
+</button><span class="workflow-connector" aria-hidden="true"></span>
+</li>
+<li style="--wf-index: 1">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-2" aria-pressed="false">
+<span class="workflow-number">2</span><span data-en="Prioritize with Product" data-es="Priorizar con Producto">Prioritize with Product</span>
+</button><span class="workflow-connector" aria-hidden="true"></span>
+</li>
+<li style="--wf-index: 2">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-3" aria-pressed="false">
+<span class="workflow-number">3</span><span data-en="Consult Engineering" data-es="Consultar a Ingeniería">Consult Engineering</span>
+</button><span class="workflow-connector" aria-hidden="true"></span>
+</li>
+<li style="--wf-index: 3">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-4" aria-pressed="false">
+<span class="workflow-number">4</span><span data-en="Refine and forecast" data-es="Refinar y estimar">Refine and forecast</span>
+</button><span class="workflow-connector" aria-hidden="true"></span>
+</li>
+<li style="--wf-index: 4">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-5" aria-pressed="false">
+<span class="workflow-number">5</span><span data-en="Verify and release" data-es="Verificar y lanzar">Verify and release</span>
+</button><span class="workflow-connector" aria-hidden="true"></span>
+</li>
+<li style="--wf-index: 5">
+<button class="workflow-step" type="button" aria-controls="workflow-detail-6" aria-pressed="false">
+<span class="workflow-number">6</span><span data-en="Review outcomes" data-es="Revisar resultados">Review outcomes</span>
+</button>
+</li>
+</ol>
+<div class="workflow-loops">
+<button class="workflow-return" type="button" data-workflow-source="3" data-workflow-target="1"><span>4 → 2</span><span data-en="Revisit priorities if estimates change the trade-off" data-es="Revisar prioridades si la estimación cambia la decisión">Revisit priorities if estimates change the trade-off</span></button>
+<button class="workflow-return" type="button" data-workflow-source="5" data-workflow-target="1"><span>6 → 2</span><span data-en="Bring findings back to the backlog" data-es="Devolver hallazgos al backlog">Bring findings back to the backlog</span></button>
+</div>
+</div>
+<div class="workflow-details" aria-live="polite">
+<article id="workflow-detail-1" aria-hidden="false"><h3 data-en="1 · Receive the business request" data-es="1 · Recibir la solicitud de Negocio">1 · Receive the business request</h3><p data-en="Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one." data-es="Registrar el problema del usuario, la evidencia, el resultado esperado, la urgencia y cualquier fecha límite. Confirmar por dónde entran las solicitudes y quién se hace cargo.">Capture the user problem, evidence, expected outcome, urgency, and any hard deadline. Confirm where requests enter and who owns each one.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Business" data-es="Negocio">Business</span></dt><dd><span data-en="Brings the request and explains its urgency." data-es="Presenta la solicitud y explica su urgencia.">Brings the request and explains its urgency.</span></dd></div><div><dt><span data-en="TPM" data-es="TPM">TPM</span></dt><dd><span data-en="Clarifies the problem, evidence, and expected outcome." data-es="Aclara el problema, la evidencia y el resultado esperado.">Clarifies the problem, evidence, and expected outcome.</span></dd></div><div><dt><span data-en="Product" data-es="Producto">Product</span></dt><dd><span data-en="Connects the request to a user need and product goal." data-es="Vincula la solicitud con una necesidad del usuario y un objetivo de producto.">Connects the request to a user need and product goal.</span></dd></div></dl></div></article>
+<article id="workflow-detail-2" aria-hidden="true"><h3 data-en="2 · Prioritize with Product" data-es="2 · Priorizar con Producto">2 · Prioritize with Product</h3><p data-en="Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment." data-es="Comparar la solicitud con otras iniciativas, compromisos y dependencias entre áreas. Confirmar quién ordena el backlog y quién puede cambiar un compromiso.">Compare the request with other initiatives, existing commitments, and dependencies across product areas. Confirm who orders the backlog and who can change a commitment.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Product" data-es="Producto">Product</span></dt><dd><span data-en="Proposes the backlog order." data-es="Propone el orden del backlog.">Proposes the backlog order.</span></dd></div><div><dt><span data-en="TPM" data-es="TPM">TPM</span></dt><dd><span data-en="Surfaces dependencies, risks, and trade-offs." data-es="Hace visibles las dependencias, los riesgos y las concesiones.">Surfaces dependencies, risks, and trade-offs.</span></dd></div><div><dt><span data-en="Business" data-es="Negocio">Business</span></dt><dd><span data-en="Clarifies deadlines and existing commitments." data-es="Aclara fechas límite y compromisos vigentes.">Clarifies deadlines and existing commitments.</span></dd></div></dl></div></article>
+<article id="workflow-detail-3" aria-hidden="true"><h3 data-en="3 · Get early input from Engineering" data-es="3 · Pedir un aporte temprano de Ingeniería">3 · Get early input from Engineering</h3><p data-en="Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate." data-es="Pedir una estimación preliminar o una investigación técnica cuando la viabilidad, la integración, el costo o el riesgo puedan cambiar la prioridad. Registrar los supuestos de la estimación.">Ask for a rough estimate or a technical investigation when feasibility, integration, cost, or risk could change the priority. Record the assumptions behind the estimate.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Engineering" data-es="Ingeniería">Engineering</span></dt><dd><span data-en="Assesses feasibility, effort, and technical risks." data-es="Evalúa la viabilidad, el esfuerzo y los riesgos técnicos.">Assesses feasibility, effort, and technical risks.</span></dd></div><div><dt><span data-en="TPM" data-es="TPM">TPM</span></dt><dd><span data-en="Frames the technical question and records assumptions." data-es="Plantea la pregunta técnica y documenta los supuestos.">Frames the technical question and records assumptions.</span></dd></div><div><dt><span data-en="Product" data-es="Producto">Product</span></dt><dd><span data-en="Revisits priority if the estimate changes the decision." data-es="Revisa la prioridad si la estimación cambia la decisión.">Revisits priority if the estimate changes the decision.</span></dd></div></dl></div></article>
+<article id="workflow-detail-4" aria-hidden="true"><h3 data-en="4 · Refine the work and forecast delivery" data-es="4 · Refinar el trabajo y estimar la entrega">4 · Refine the work and forecast delivery</h3><p data-en="Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery." data-es="Producto y el TPM proponen alcance y criterios de aceptación. Ingeniería estima e identifica dependencias. Si la estimación cambia la conveniencia de la propuesta, volver a Producto para recortar, aplazar o revisar fechas. Usar capacidad y dependencias para pronosticar la entrega.">Product and the TPM propose scope and acceptance criteria. Engineering estimates and identifies dependencies. If the estimate changes the trade-off, return to Product to reduce scope, defer, or revisit timing. Use capacity and dependencies to forecast delivery.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Product + TPM" data-es="Producto + TPM">Product + TPM</span></dt><dd><span data-en="Propose scope and acceptance criteria." data-es="Proponen el alcance y los criterios de aceptación.">Propose scope and acceptance criteria.</span></dd></div><div><dt><span data-en="Engineering" data-es="Ingeniería">Engineering</span></dt><dd><span data-en="Estimates the work and identifies dependencies." data-es="Estima el trabajo e identifica dependencias.">Estimates the work and identifies dependencies.</span></dd></div><div><dt><span data-en="QA" data-es="QA">QA</span></dt><dd><span data-en="Helps identify test cases and coverage gaps." data-es="Ayuda a identificar casos de prueba y vacíos de cobertura.">Helps identify test cases and coverage gaps.</span></dd></div></dl></div></article>
+<article id="workflow-detail-5" aria-hidden="true"><h3 data-en="5 · Verify and release" data-es="5 · Verificar y lanzar">5 · Verify and release</h3><p data-en="Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch." data-es="Aclarar requisitos durante la implementación. Revisar pruebas de aceptación, fallas conocidas, telemetría y opciones de despliegue o reversión. Confirmar quién toma la decisión antes de lanzar.">Clarify requirements during implementation. Review acceptance tests, known defects, telemetry, and rollout or rollback options. Confirm the decision owner before launch.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Engineering" data-es="Ingeniería">Engineering</span></dt><dd><span data-en="Runs the rollout and prepares rollback options." data-es="Ejecuta el despliegue y prepara opciones de reversión.">Runs the rollout and prepares rollback options.</span></dd></div><div><dt><span data-en="QA + TPM" data-es="QA + TPM">QA + TPM</span></dt><dd><span data-en="Review acceptance, known defects, and launch readiness." data-es="Revisan la aceptación, las fallas conocidas y la preparación para el lanzamiento.">Review acceptance, known defects, and launch readiness.</span></dd></div><div><dt><span data-en="Release owner" data-es="Responsable del lanzamiento">Release owner</span></dt><dd><span data-en="Makes the go/no-go decision. Confirm who owns it." data-es="Decide si se lanza o se espera. Confirmar quién tiene esa responsabilidad.">Makes the go/no-go decision. Confirm who owns it.</span></dd></div></dl></div></article>
+<article id="workflow-detail-6" aria-hidden="true"><h3 data-en="6 · Review outcomes and feed findings back" data-es="6 · Revisar resultados y devolver hallazgos al backlog">6 · Review outcomes and feed findings back</h3><p data-en="Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work." data-es="Comparar resultados de producto y estabilidad del lanzamiento con la línea base. Revisar registros y comentarios de usuarios con los equipos correspondientes. Decidir si continuar, ajustar, pausar o crear trabajo de seguimiento.">Compare product outcomes and release health with the baseline. Review logs and user feedback with the relevant teams. Decide whether to continue, adjust, pause, or open follow-up work.</p><div class="workflow-roles"><h4 data-en="Proposed participants" data-es="Participantes propuestos">Proposed participants</h4><dl><div><dt><span data-en="Product + TPM" data-es="Producto + TPM">Product + TPM</span></dt><dd><span data-en="Compare outcomes with the baseline and propose follow-up." data-es="Comparan los resultados con la línea base y proponen los siguientes pasos.">Compare outcomes with the baseline and propose follow-up.</span></dd></div><div><dt><span data-en="Engineering" data-es="Ingeniería">Engineering</span></dt><dd><span data-en="Reviews telemetry and investigates defects." data-es="Revisa la telemetría e investiga las fallas.">Reviews telemetry and investigates defects.</span></dd></div><div><dt><span data-en="Business" data-es="Negocio">Business</span></dt><dd><span data-en="Brings customer feedback when relevant." data-es="Aporta comentarios de clientes cuando corresponde.">Brings customer feedback when relevant.</span></dd></div></dl></div></article>
+</div>
 </div>
 </section>
 <section class="panel" id="flow">
 <h2 data-en="Worked example · Android poll feed" data-es="Ejemplo aplicado · Feed de encuestas en Android">Worked example · Android poll feed</h2>
 <p data-en="The walkthrough started with an active session and ended at the fourth captured position. It used a Redmi Note 14 Pro, Android 16, and app version 1.1.5 on November 24, 2026. The evidence covers opening the app and scrolling." data-es="El recorrido empezó con una sesión activa y terminó en la cuarta posición capturada. Se usó un Redmi Note 14 Pro con Android 16 y la versión 1.1.5 de la app el 24 de noviembre de 2026. La evidencia cubre la apertura de la app y el desplazamiento.">The walkthrough started with an active session and ended at the fourth captured position. It used a Redmi Note 14 Pro, Android 16, and app version 1.1.5 on November 24, 2026. The evidence covers opening the app and scrolling.</p>
 <div class="screenshot-grid">
-<figure><a href="assets/F01_S01_home-feed_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S01_home-feed_android_2026-11-24.jpeg" alt="S01 · Feed entry" data-alt-en="S01 · Feed entry" data-alt-es="S01 · Inicio del feed" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S01 · Feed entry" data-es="S01 · Inicio del feed">S01 · Feed entry</strong><p data-en="The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible." data-es="Se ven las pestañas Abierto y Estadísticas, una primera encuesta con control de traducción, la navegación inferior y el botón de creación.">The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible.</p></figcaption></figure>
-<figure><a href="assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" alt="S02 · Text choices" data-alt-en="S02 · Text choices" data-alt-es="S02 · Opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S02 · Text choices" data-es="S02 · Opciones de texto">S02 · Text choices</strong><p data-en="The card shows text choices, a category, and social actions. Another poll starts below." data-es="La tarjeta muestra opciones de texto, una categoría y acciones sociales. Debajo empieza otra encuesta.">The card shows text choices, a category, and social actions. Another poll starts below.</p></figcaption></figure>
-<figure><a href="assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" alt="S03 · Image choices and open text" data-alt-en="S03 · Image choices and open text" data-alt-es="S03 · Opciones con imagen y texto abierto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S03 · Image choices and open text" data-es="S03 · Opciones con imagen y texto abierto">S03 · Image choices and open text</strong><p data-en="One poll uses images in its options. The next displays a field for a written response." data-es="Una encuesta muestra imágenes en las opciones. La siguiente tiene un campo para escribir una respuesta.">One poll uses images in its options. The next displays a field for a written response.</p></figcaption></figure>
-<figure><a href="assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" alt="S04 · Image above text choices" data-alt-en="S04 · Image above text choices" data-alt-es="S04 · Imagen encima de opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S04 · Image above text choices" data-es="S04 · Imagen encima de opciones de texto">S04 · Image above text choices</strong><p data-en="An image accompanies the question and the available answers appear as text choices." data-es="Una imagen acompaña la pregunta y las respuestas disponibles aparecen como opciones de texto.">An image accompanies the question and the available answers appear as text choices.</p></figcaption></figure>
+<figure><a href="https://a-nd-i.github.io/ANKETA/assets/F01_S01_home-feed_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="https://a-nd-i.github.io/ANKETA/assets/F01_S01_home-feed_android_2026-11-24.jpeg" alt="S01 · Feed entry" data-alt-en="S01 · Feed entry" data-alt-es="S01 · Inicio del feed" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S01 · Feed entry" data-es="S01 · Inicio del feed">S01 · Feed entry</strong><p data-en="The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible." data-es="Se ven las pestañas Abierto y Estadísticas, una primera encuesta con control de traducción, la navegación inferior y el botón de creación.">The Open and Statistics tabs, a first poll with a translation control, bottom navigation, and a create button are visible.</p></figcaption></figure>
+<figure><a href="https://a-nd-i.github.io/ANKETA/assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="https://a-nd-i.github.io/ANKETA/assets/F01_S02_feed-scroll-01_android_2026-11-24.jpeg" alt="S02 · Text choices" data-alt-en="S02 · Text choices" data-alt-es="S02 · Opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S02 · Text choices" data-es="S02 · Opciones de texto">S02 · Text choices</strong><p data-en="The card shows text choices, a category, and social actions. Another poll starts below." data-es="La tarjeta muestra opciones de texto, una categoría y acciones sociales. Debajo empieza otra encuesta.">The card shows text choices, a category, and social actions. Another poll starts below.</p></figcaption></figure>
+<figure><a href="https://a-nd-i.github.io/ANKETA/assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="https://a-nd-i.github.io/ANKETA/assets/F01_S03_feed-scroll-02_android_2026-11-24.jpeg" alt="S03 · Image choices and open text" data-alt-en="S03 · Image choices and open text" data-alt-es="S03 · Opciones con imagen y texto abierto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S03 · Image choices and open text" data-es="S03 · Opciones con imagen y texto abierto">S03 · Image choices and open text</strong><p data-en="One poll uses images in its options. The next displays a field for a written response." data-es="Una encuesta muestra imágenes en las opciones. La siguiente tiene un campo para escribir una respuesta.">One poll uses images in its options. The next displays a field for a written response.</p></figcaption></figure>
+<figure><a href="https://a-nd-i.github.io/ANKETA/assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" target="_blank" rel="noopener"><img src="https://a-nd-i.github.io/ANKETA/assets/F01_S04_feed-scroll-03_android_2026-11-24.jpeg" alt="S04 · Image above text choices" data-alt-en="S04 · Image above text choices" data-alt-es="S04 · Imagen encima de opciones de texto" loading="lazy" width="720" height="1600"></a><figcaption><strong data-en="S04 · Image above text choices" data-es="S04 · Imagen encima de opciones de texto">S04 · Image above text choices</strong><p data-en="An image accompanies the question and the available answers appear as text choices." data-es="Una imagen acompaña la pregunta y las respuestas disponibles aparecen como opciones de texto.">An image accompanies the question and the available answers appear as text choices.</p></figcaption></figure>
 </div>
 <div class="cards">
 <article><h3 data-es="Elementos que aparecen" data-en="Elements on screen">Elements on screen</h3><p data-es="Autor o etiqueta de anonimato; estado público; tiempo restante; pregunta; categoría opcional; descripción, fuentes o imágenes opcionales; opciones de respuesta; traducción; reacciones, comentarios, republicación y compartir." data-en="Author or anonymity label; public status; remaining time; question; optional category, description, sources, or images; response options; translation; reactions, comments, repost, and share.">Author or anonymity label; public status; remaining time; question; optional category, description, sources, or images; response options; translation; reactions, comments, repost, and share.</p></article>
@@ -193,21 +651,6 @@ footer{color:var(--muted)}
 <div class="relationship" aria-label="Data model relationships" data-aria-es="Relaciones del modelo de datos" data-aria-en="Data model relationships"><span><code>Poll</code> 1 → N <code>PollOption</code></span><span><code>Poll</code> 1 → N <code>Vote</code></span></div>
 <div class="cards">
 <article><h3 data-es="Interacciones sociales" data-en="Social interactions">Social interactions</h3><p data-es="Likes, comentarios, republicaciones y compartidos probablemente tienen identidad, permisos y reglas propias. Modelarlos como registros relacionados evita contadores sin trazabilidad." data-en="Likes, comments, reposts, and shares likely have their own identity, permissions, and rules. Modeling them as related records avoids untraceable counters.">Likes, comments, reposts, and shares likely have their own identity, permissions, and rules. Modeling them as related records avoids untraceable counters.</p></article>
-</div>
-</section>
-<section class="panel" id="delivery">
-<h2 data-en="Engineering ticket · Hide polls after three views without a vote" data-es="Ticket de Ingeniería · Ocultar encuestas tras tres vistas sin votar">Engineering ticket · Hide polls after three views without a vote</h2>
-<p data-en="As a poll participant, I want the Open feed to stop repeating a poll I have already seen three times without voting, so I can discover other polls." data-es="Como participante, quiero que el feed Abierto deje de mostrarme una encuesta que ya vi tres veces sin votar para poder descubrir otras.">As a poll participant, I want the Open feed to stop repeating a poll I have already seen three times without voting, so I can discover other polls.</p>
-<div class="cards">
-<article><h3 data-en="Scope and proposed view rule" data-es="Alcance y regla de visualización propuesta">Scope and proposed view rule</h3><p data-en="Start with signed-in users in the Android Open feed. For the pilot, count a view when at least half the card is visible for one continuous second in the foreground, once per poll per visit. Confirm the threshold, what starts a new visit, and how long to retain counts with the team." data-es="Empezar con usuarios con sesión iniciada en el feed Abierto de Android. Para el piloto, contar una vista cuando al menos la mitad de la tarjeta esté visible durante un segundo continuo en primer plano, una vez por encuesta y visita. Acordar el umbral, qué inicia una visita nueva y cuánto tiempo guardar los conteos.">Start with signed-in users in the Android Open feed. For the pilot, count a view when at least half the card is visible for one continuous second in the foreground, once per poll per visit. Confirm the threshold, what starts a new visit, and how long to retain counts with the team.</p><p data-en="Proposed implementation: reuse impression events if they support this definition. Evaluate the user–poll count and recorded vote in feed eligibility before filling each page. Confirm event deduplication, pagination, and behavior on older clients with Engineering." data-es="Implementación propuesta: reutilizar eventos de impresión si admiten esta definición. Evaluar el conteo por usuario y encuesta y el voto registrado antes de llenar cada página del feed. Confirmar deduplicación, paginación y compatibilidad con clientes anteriores con Ingeniería.">Proposed implementation: reuse impression events if they support this definition. Evaluate the user–poll count and recorded vote in feed eligibility before filling each page. Confirm event deduplication, pagination, and behavior on older clients with Engineering.</p></article>
-<article><h3 data-en="Acceptance criteria" data-es="Criterios de aceptación">Acceptance criteria</h3><ul class="ticket-criteria">
-<li data-en="With fewer than three valid views, an otherwise eligible poll can still appear. After the third valid view without a submitted vote, it is excluded from subsequent requests to the Open feed for that account." data-es="Con menos de tres vistas válidas, una encuesta que cumple las reglas del feed puede seguir apareciendo. Después de la tercera vista válida sin voto registrado, se excluye de las siguientes solicitudes al feed Abierto de esa cuenta.">With fewer than three valid views, an otherwise eligible poll can still appear. After the third valid view without a submitted vote, it is excluded from subsequent requests to the Open feed for that account.</li>
-<li data-en="The third view does not remove the card while the person is reading it. Refreshing the feed applies the rule once that impression is recorded." data-es="La tercera vista no quita la tarjeta mientras la persona la está leyendo. Actualizar el feed aplica la regla una vez registrada esa impresión.">The third view does not remove the card while the person is reading it. Refreshing the feed applies the rule once that impression is recorded.</li>
-<li data-en="Count at most one view per poll per feed visit. Repeated visibility within the same visit and retried events do not increase the count. A submitted vote keeps the poll in its normal voted state." data-es="Contar como máximo una vista por encuesta en cada visita al feed. Volver a ver la tarjeta durante la misma visita o reintentar el evento no aumenta el conteo. Un voto registrado mantiene el comportamiento habitual de una encuesta votada.">Count at most one view per poll per feed visit. Repeated visibility within the same visit and retried events do not increase the count. A submitted vote keeps the poll in its normal voted state.</li>
-<li data-en="Hiding is specific to the viewer’s account and the Open feed. Other viewers and existing entry points such as search, shared links and Statistics follow their usual rules." data-es="El ocultamiento aplica a la cuenta que vio la encuesta y al feed Abierto. Las otras cuentas y los accesos existentes, como búsqueda, enlaces compartidos y Estadísticas, conservan sus reglas.">Hiding is specific to the viewer’s account and the Open feed. Other viewers and existing entry points such as search, shared links and Statistics follow their usual rules.</li>
-</ul></article>
-<article><h3 data-en="Performance and testing" data-es="Rendimiento y pruebas">Performance and testing</h3><p data-en="Compare p95 feed load time and endpoint latency with the baseline. Agree on a budget before rollout. Check query cost and pagination under realistic volumes, including when many candidates become ineligible." data-es="Comparar el p95 del tiempo de carga del feed y de la latencia del endpoint con la línea base. Acordar un límite antes del despliegue. Revisar el costo de las consultas y la paginación con volúmenes realistas, incluso cuando muchas encuestas dejen de ser elegibles.">Compare p95 feed load time and endpoint latency with the baseline. Agree on a budget before rollout. Check query cost and pagination under realistic volumes, including when many candidates become ineligible.</p><p data-en="Cover views one to three, repeated scrolling, refresh, duplicate and delayed events, switching accounts, a vote arriving near the third view, and pages with few eligible polls. Verify other entry points in UAT." data-es="Cubrir vistas de la primera a la tercera, desplazamiento repetido, actualización, eventos duplicados y tardíos, cambio de cuenta, un voto cerca de la tercera vista y páginas con pocas encuestas elegibles. Verificar los otros accesos en UAT.">Cover views one to three, repeated scrolling, refresh, duplicate and delayed events, switching accounts, a vote arriving near the third view, and pages with few eligible polls. Verify other entry points in UAT.</p></article>
-<article><h3 data-en="Rollout and measurement" data-es="Despliegue y medición">Rollout and measurement</h3><p data-en="Use a feature flag and compare an account-level pilot cohort with the current feed. Track the share of eligible feed sessions with at least one vote on a poll the participant had not seen before. Check that impressions after the third view fall in the treatment." data-es="Usar una bandera de activación y comparar una cohorte piloto asignada por cuenta con el feed actual. Medir el porcentaje de sesiones elegibles con al menos un voto en una encuesta que la persona no había visto. Comprobar que bajen las impresiones posteriores a la tercera vista en el grupo piloto.">Use a feature flag and compare an account-level pilot cohort with the current feed. Track the share of eligible feed sessions with at least one vote on a poll the participant had not seen before. Check that impressions after the third view fall in the treatment.</p><p data-en="Monitor overall voting, empty feed rate, errors and p95 latency. Agree on limits before launch and disable the flag if the rollout breaches them." data-es="Monitorear la votación total, la proporción de feeds vacíos, los errores y la latencia p95. Acordar límites antes del lanzamiento y desactivar la regla si se superan.">Monitor overall voting, empty feed rate, errors and p95 latency. Agree on limits before launch and disable the flag if the rollout breaches them.</p></article>
 </div>
 </section>
 <section class="panel" id="measurement">
@@ -246,15 +689,6 @@ footer{color:var(--muted)}
 <article><h3 data-en="Example · Three-view feed rule" data-es="Ejemplo · Regla de tres vistas en el feed">Example · Three-view feed rule</h3><p data-en="If Engineering estimates two to four days of effort, forecast dates after confirming available capacity and when the impression events can be validated. If instrumentation needs more work, update the forecast and identify the dependency that changed it." data-es="Si Ingeniería estima entre dos y cuatro días de esfuerzo, pronosticar fechas después de confirmar la capacidad disponible y cuándo se pueden validar los eventos de impresión. Si la instrumentación requiere trabajo adicional, actualizar el pronóstico e identificar la dependencia que lo cambió.">If Engineering estimates two to four days of effort, forecast dates after confirming available capacity and when the impression events can be validated. If instrumentation needs more work, update the forecast and identify the dependency that changed it.</p></article>
 </div></div>
 </div>
-</div>
-</section>
-<section class="panel" id="validation">
-<h2 data-en="What to validate with the Anketa team" data-es="Qué validar con el equipo de Anketa">What to validate with the Anketa team</h2>
-<p data-en="Start with a recent feature and trace it from the original request through release and results. Ask for a simple ticket and a complex one to see how the team works in practice." data-es="Empezar por una funcionalidad reciente y seguirla desde la solicitud inicial hasta el lanzamiento y sus resultados. Revisar un ticket sencillo y otro complejo para entender cómo trabaja el equipo en la práctica.">Start with a recent feature and trace it from the original request through release and results. Ask for a simple ticket and a complex one to see how the team works in practice.</p><div class="cards">
-<article><h3 data-en="Strategy and coordination" data-es="Estrategia y coordinación">Strategy and coordination</h3><p data-en="What outcomes matter now? Which users and product areas are in scope? Who owns cross-team priorities when initiatives compete?" data-es="¿Qué resultados importan hoy? ¿Qué usuarios y áreas forman parte del alcance? ¿Quién decide entre iniciativas que compiten entre equipos?">What outcomes matter now? Which users and product areas are in scope? Who owns cross-team priorities when initiatives compete?</p></article>
-<article><h3 data-en="Intake, refinement, and estimates" data-es="Recepción, refinamiento y estimaciones">Intake, refinement, and estimates</h3><p data-en="Where do requests enter? What makes a ticket ready? When does Engineering estimate, and who revisits scope if the forecast changes?" data-es="¿Por dónde entran las solicitudes? ¿Qué necesita un ticket para estar listo? ¿Cuándo estima Ingeniería y quién revisa el alcance si cambia el pronóstico?">Where do requests enter? What makes a ticket ready? When does Engineering estimate, and who revisits scope if the forecast changes?</p></article>
-<article><h3 data-en="Release and feedback" data-es="Lanzamiento y retroalimentación">Release and feedback</h3><p data-en="What is the usual release cadence, and what would justify a release outside that cadence? Who signs off, monitors rollout health, and follows up on feedback or incidents?" data-es="¿Cuál es la cadencia habitual de lanzamientos y qué justificaría lanzar por fuera de ella? ¿Quién aprueba, monitorea el despliegue y da seguimiento a comentarios o incidentes?">What is the usual release cadence, and what would justify a release outside that cadence? Who signs off, monitors rollout health, and follows up on feedback or incidents?</p></article>
-<article><h3 data-en="Early expectations for the TPM" data-es="Expectativas iniciales para el TPM">Early expectations for the TPM</h3><p data-en="What should the TPM own or improve first? Which signals would tell the team after 90 days that the role is helping?" data-es="¿De qué debería hacerse cargo el TPM primero y qué debería mejorar? ¿Qué señales mostrarían al equipo a los 90 días que el rol está aportando?">What should the TPM own or improve first? Which signals would tell the team after 90 days that the role is helping?</p></article>
 </div>
 </section>
 </div>
@@ -337,6 +771,199 @@ metricDisclosure.addEventListener('keydown', event => {
   showMetricDetails(false);
   metricToggle.focus();
 });
+const workflowMap = document.querySelector('#workflow .workflow-map');
+const workflowSteps = [...workflowMap.querySelectorAll('.workflow-step')];
+const workflowPanel = workflowMap.querySelector('.workflow-details');
+const workflowDetails = [...workflowPanel.children];
+const compactWorkflow = window.matchMedia('(max-width: 620px)');
+let selectedWorkflowStep = 0;
+
+function showWorkflowStep(index) {
+  workflowSteps.forEach((step, position) => {
+    step.classList.toggle('is-preview', index === position);
+    step.parentElement.classList.toggle('is-on-path', index === position || index === position + 1);
+    step.setAttribute('aria-pressed', String(selectedWorkflowStep === position));
+    workflowDetails[position].setAttribute('aria-hidden', String(index !== position));
+  });
+  const panelParent = compactWorkflow.matches ? workflowSteps[index].parentElement : workflowMap;
+  if (workflowPanel.parentElement !== panelParent) panelParent.append(workflowPanel);
+}
+
+compactWorkflow.addEventListener('change', () => showWorkflowStep(selectedWorkflowStep));
+showWorkflowStep(selectedWorkflowStep);
+
+workflowSteps.forEach((step, index) => {
+  step.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !compactWorkflow.matches) showWorkflowStep(index);
+  });
+  step.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && document.activeElement !== step) {
+      showWorkflowStep(selectedWorkflowStep);
+    }
+  });
+  step.addEventListener('focus', () => {
+    if (!compactWorkflow.matches || step.matches(':focus-visible')) showWorkflowStep(index);
+  });
+  step.addEventListener('blur', () => showWorkflowStep(selectedWorkflowStep));
+  step.addEventListener('click', () => {
+    selectedWorkflowStep = index;
+    showWorkflowStep(index);
+    if (index === 3) {
+      playWorkflowPulse(index, index + 1, 1);
+    } else {
+      playWorkflowPulse(index, index === workflowSteps.length - 1 ? 1 : index + 1);
+    }
+  });
+});
+
+workflowMap.querySelectorAll('.workflow-return').forEach(button => {
+  button.addEventListener('click', () => {
+    selectedWorkflowStep = Number(button.dataset.workflowTarget);
+    workflowSteps[selectedWorkflowStep].focus({ preventScroll: !compactWorkflow.matches });
+    showWorkflowStep(selectedWorkflowStep);
+    playWorkflowPulse(Number(button.dataset.workflowSource), selectedWorkflowStep);
+  });
+});
+
+if ('IntersectionObserver' in window) {
+  const workflowObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      workflowMap.classList.add('is-in-view');
+      workflowObserver.disconnect();
+    }
+  }, { threshold: .2 });
+  workflowObserver.observe(workflowMap);
+} else {
+  workflowMap.classList.add('is-in-view');
+}
+
+const workflowBoard = workflowMap.querySelector('.workflow-board');
+const clickPulse = document.createElement('canvas');
+clickPulse.className = 'workflow-pulse';
+clickPulse.setAttribute('aria-hidden', 'true');
+workflowBoard.append(clickPulse);
+const pulseCanvas = clickPulse.getContext('2d');
+const reduceWorkflowMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let pulseFrame;
+let pulseDestinations = [];
+
+function stopWorkflowPulse() {
+  cancelAnimationFrame(pulseFrame);
+  pulseDestinations.forEach(step => step.classList.remove('is-arrival'));
+  pulseDestinations = [];
+  pulseCanvas?.clearRect(0, 0, clickPulse.width, clickPulse.height);
+}
+
+function workflowPulseRoute(index, nextIndex, bounds) {
+  const [start, end] = [index, nextIndex].map(position => {
+    const node = workflowSteps[position].querySelector('.workflow-number').getBoundingClientRect();
+    return { x: node.x - bounds.x + node.width / 2, y: node.y - bounds.y + node.height / 2, radius: node.width / 2 };
+  });
+  const from = (x, y) => [start.x + x, start.y + y];
+  const to = (x, y) => [end.x + x, end.y + y];
+
+  if (nextIndex < index) {
+    const rail = 6;
+    if (compactWorkflow.matches) {
+      return [from(-start.radius, 0), [rail, start.y], [rail, end.y], to(-end.radius, 0)];
+    }
+    if (index === 3) {
+      const gutter = (start.x + end.x) / 2;
+      return [from(0, -start.radius), [start.x, start.y - start.radius - 9],
+        [gutter, start.y - start.radius - 9], [gutter, 8], [end.x, 8], to(0, -end.radius)];
+    }
+    const upperRail = 8;
+    return [from(-start.radius, 0), [rail, start.y], [rail, upperRail], [end.x, upperRail], to(0, -end.radius)];
+  }
+  if (compactWorkflow.matches) return [from(0, start.radius), to(0, -end.radius)];
+  if (index === 2) {
+    const connector = workflowSteps[index].parentElement.querySelector('.workflow-connector');
+    const rail = connector.getBoundingClientRect().right - bounds.x - 1;
+    return [from(start.radius, 0), [rail, start.y], [rail, end.y], to(end.radius, 0)];
+  }
+  const direction = Math.sign(end.x - start.x);
+  return [from(direction * start.radius, 0), to(-direction * end.radius, 0)];
+}
+
+function playWorkflowPulse(index, ...destinations) {
+  if (!pulseCanvas) return;
+  stopWorkflowPulse();
+
+  const bounds = clickPulse.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  clickPulse.width = Math.round(bounds.width * scale);
+  clickPulse.height = Math.round(bounds.height * scale);
+  pulseCanvas.setTransform(scale, 0, 0, scale, 0, 0);
+
+  const reduced = reduceWorkflowMotion.matches;
+  const arrivalTime = 380;
+  const routes = destinations.map(nextIndex => {
+    const route = workflowPulseRoute(index, nextIndex, bounds);
+    const segments = route.slice(1).map(([x, y], position) =>
+      Math.hypot(x - route[position][0], y - route[position][1])
+    );
+    const length = segments.reduce((total, segment) => total + segment, 0);
+    return { route, segments, length, destination: workflowSteps[nextIndex],
+      returning: nextIndex < index,
+      travelTime: reduced ? 0 : Math.max(400, Math.min(1100, length * 2.6)) };
+  }).filter(route => route.length > 0);
+  if (!routes.length) return;
+
+  pulseDestinations = routes.map(route => route.destination);
+  const began = performance.now();
+  const finish = Math.max(...routes.map(route => route.travelTime)) + arrivalTime;
+
+  function draw(now) {
+    const elapsed = now - began;
+    if (elapsed >= finish) {
+      stopWorkflowPulse();
+      return;
+    }
+    pulseCanvas.clearRect(0, 0, bounds.width, bounds.height);
+    for (const {route, segments, length, destination, returning, travelTime} of routes) {
+      if (elapsed >= travelTime + arrivalTime) {
+        destination.classList.remove('is-arrival');
+        continue;
+      }
+      const progress = reduced ? 1 : Math.min(elapsed / travelTime, 1);
+      const opacity = progress < 1 ? 1 : 1 - (elapsed - travelTime) / arrivalTime;
+      if (returning || reduced) {
+        pulseCanvas.beginPath();
+        route.forEach(([x, y], position) => position ? pulseCanvas.lineTo(x, y) : pulseCanvas.moveTo(x, y));
+        pulseCanvas.setLineDash(returning ? [5, 5] : []);
+        pulseCanvas.strokeStyle = `rgba(255, 194, 151, ${opacity * .68})`;
+        pulseCanvas.lineWidth = 1.5;
+        pulseCanvas.stroke();
+        pulseCanvas.setLineDash([]);
+      }
+
+      for (let tail = 11; tail >= 0; tail--) {
+        let distance = Math.max(0, length * progress - tail * 3.6);
+        let position = 0;
+        while (position < segments.length - 1 && distance > segments[position]) {
+          distance -= segments[position++];
+        }
+        const [x, y] = route[position];
+        const [nextX, nextY] = route[position + 1];
+        const fraction = segments[position] ? distance / segments[position] : 0;
+        pulseCanvas.beginPath();
+        pulseCanvas.arc(x + (nextX - x) * fraction, y + (nextY - y) * fraction,
+          tail === 0 ? 3.3 : 2.2, 0, 2 * Math.PI);
+        pulseCanvas.fillStyle = `rgba(255, ${tail === 0 ? 237 : 178}, ${tail === 0 ? 199 : 115}, ${opacity * (1 - tail / 12)})`;
+        pulseCanvas.shadowColor = '#ffb281';
+        pulseCanvas.shadowBlur = tail === 0 ? 12 : 0;
+        pulseCanvas.fill();
+      }
+      pulseCanvas.shadowBlur = 0;
+      if (progress === 1) destination.classList.add('is-arrival');
+    }
+    pulseFrame = requestAnimationFrame(draw);
+  }
+
+  pulseFrame = requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', stopWorkflowPulse);
 </script>
 </body>
 </html>
